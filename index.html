@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Old Android Display</title>
+<style>
+body{margin:0;background:#101820;color:#f4f1e8;font-family:Arial,Helvetica,sans-serif}
+.wrap{padding:14px}.layout{display:table;width:100%;table-layout:fixed}.left{display:table-cell;width:64%;vertical-align:top;padding-right:12px}.right{display:table-cell;width:36%;vertical-align:top}
+.date{font-size:17px;color:#c9d4dc;line-height:1.3}.top{display:table;width:100%;table-layout:fixed}.clockCell{display:table-cell;width:42%;vertical-align:middle}.weatherCell{display:table-cell;width:58%;vertical-align:middle;padding-left:10px}
+.clock{font-size:68px;font-weight:bold;line-height:1;margin:4px 0}.card{background:#1b2833;border-radius:12px;padding:11px 13px;margin-top:9px;font-size:17px;line-height:1.35}
+.card small{display:block;color:#c9d4dc;font-size:13px;margin-top:2px}.next{font-size:25px;color:#f2c14e;margin:8px 0}
+.grid{display:table;width:100%;border-spacing:5px}.prayer{display:table-cell;background:#1b2833;border-radius:12px;padding:9px;width:20%;vertical-align:top}
+.name{font-size:16px;color:#c9d4dc}.time{font-size:28px;font-weight:bold}.photoBox{background:#1b2833;border-radius:16px;padding:8px;text-align:center}
+.photoBox img{max-width:100%;height:330px;object-fit:cover;border-radius:12px;background:#000}.caption{font-size:14px;color:#c9d4dc;margin-top:6px}
+button{display:inline-block;background:#f2c14e;color:#101820;border:0;border-radius:10px;padding:9px 12px;margin:5px 4px 0 0;font-size:15px;font-weight:bold}
+button.secondary{background:#2b3b49;color:#f4f1e8}input,select{font-size:16px;border-radius:9px;border:0;padding:9px;margin:4px;max-width:95%}
+label{display:block;margin:8px 0;font-size:16px}.hidden{display:none}.small{font-size:14px;color:#c9d4dc;line-height:1.4}
+.transport{margin-top:22px}.tgrid{display:table;width:100%;border-spacing:8px}.tcard{display:table-cell;background:#1b2833;border-radius:14px;padding:13px;width:50%;vertical-align:top}
+.tcard ul{list-style:none;padding:0;margin:0}.tcard li{font-size:17px;padding:5px 0;border-top:1px solid #2b3b49}.mins{float:right;color:#f2c14e;font-weight:bold}
+@media(max-width:800px){.layout,.left,.right{display:block;width:auto;padding-right:0}.clock{font-size:58px}.grid{display:block}.prayer{display:block;width:auto;margin:6px 0}.photoBox img{height:300px}.tgrid,.tcard{display:block;width:auto;margin:8px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="setup" class="card hidden">
+<h1>Set up this display</h1>
+<p class="small">Settings stay on this device. No account. No tracking.</p>
+<label>Place name or postcode<br><input id="placeInput" placeholder="e.g. London, Manchester, Singapore"></label>
+<button onclick="findPlace()">Find place</button>
+<button class="secondary" onclick="useBrowserLocation()">Use device location</button>
+<div id="placeStatus" class="small"></div>
+<label><input type="checkbox" id="optWeather" checked> Weather and umbrella advice</label>
+<label><input type="checkbox" id="optPhotos" checked> Photo slideshow</label>
+<label><input type="checkbox" id="optPrayer"> Prayer times and Hijri date</label>
+<label><input type="checkbox" id="optDua"> Daily dua / supplication</label>
+<label><input type="checkbox" id="optTransport"> Transport arrivals</label>
+<label>Transport city<br><select id="transportCity"><option value="auto">Auto from location</option><option value="london">London, TfL</option><option value="singapore">Singapore, LTA buses</option><option value="none">None</option></select></label>
+<label>Singapore bus stop code, if Singapore<br><input id="sgBusStopCode" placeholder="5 digits, e.g. 83139"></label>
+<label>Singapore service number, optional<br><input id="sgServiceNo" placeholder="e.g. 15"></label>
+<label>LTA DataMall AccountKey, Singapore only, stored on this device<br><input id="ltaKey" type="password" placeholder="Your own key"></label>
+<label>Second city clock, optional<br><input id="secondCity" placeholder="e.g. Singapore"></label>
+<label>Second city UTC offset hours<br><input id="secondOffset" type="number" step="0.5" placeholder="8"></label>
+<button onclick="saveSetup()">Save and start</button>
+</div>
+
+<div class="layout">
+<div class="left">
+<div class="date" id="date"></div>
+<div class="date" id="subline"></div>
+<div class="top">
+<div class="clockCell"><div class="clock" id="clock">--:--</div></div>
+<div class="weatherCell"><div class="card" id="weather">Weather off or loading…</div></div>
+</div>
+<div class="next" id="next"></div>
+<div class="grid" id="prayers"></div>
+<div class="card hidden" id="dua"></div>
+<div>
+<button class="secondary" onclick="showSetup()">Settings</button>
+<button class="secondary" onclick="loadWeather()">Refresh weather</button>
+<button class="secondary" onclick="loadTransport()">Transport</button>
+</div>
+<p class="small">Offline: clock, date, photos and cached weather/prayer times still work. Transport needs internet.</p>
+</div>
+
+<div class="right">
+<div class="photoBox" id="photoBox">
+<img id="photo" alt="Display photo">
+<div class="caption" id="caption"></div>
+<div>
+<button onclick="prevPhoto()">Prev</button>
+<button id="toggleBtn" onclick="togglePhotos()">Fix photo</button>
+<button onclick="nextPhoto()">Next</button>
+</div>
+<div>
+<button class="secondary" onclick="setSpeed(10000)">10s</button>
+<button class="secondary" onclick="setSpeed(20000)">20s</button>
+<button class="secondary" onclick="setSpeed(60000)">1 min</button>
+</div>
+<p class="small">For local installs, add photos/photo1.jpg, photo2.jpg, and so on. Or pick photos for this session.</p>
+<input type="file" id="photoPicker" accept="image/*" multiple>
+</div>
+</div>
+</div>
+
+<div class="transport hidden" id="transport">
+<h2>Transport</h2>
+<p class="small" id="transportHelp">Transport provider depends on location: London uses TfL, Singapore uses LTA bus arrivals with your own DataMall key.</p>
+<input id="stopSearch" placeholder="e.g. Barbican, Farringdon, Angel">
+<button onclick="searchStops()">Search stops</button>
+<select id="stopSelect"></select>
+<button onclick="loadTransport()">Load arrivals</button>
+<div id="transportStatus" class="small"></div>
+<div class="tgrid"><div class="tcard"><h3 id="stopName">Arrivals</h3><ul id="arrivals"><li>Not loaded yet</li></ul></div></div>
+</div>
+</div>
+
+<script>
+var config={place:'London',lat:51.5074,lon:-0.1278,weather:true,photos:true,prayer:false,dua:false,transport:false,transportCity:'auto',secondCity:'',secondOffset:null,stopId:'',stopName:'',sgBusStopCode:'',sgServiceNo:'',ltaKey:''};
+try{var saved=localStorage.getItem('oldAndroidDisplayConfig');if(saved)config=JSON.parse(saved);}catch(e){}
+var photos=[];for(var i=1;i<=20;i++)photos.push('photos/photo'+i+'.jpg');
+var photoIndex=0,photoTimer=null,photoSpeed=20000,photosFixed=false;
+function pad(n){return (n<10?'0':'')+n;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function saveConfig(){try{localStorage.setItem('oldAndroidDisplayConfig',JSON.stringify(config));}catch(e){}}
+function showSetup(){
+ document.getElementById('setup').className='card';
+ document.getElementById('placeInput').value=config.place||'';
+ document.getElementById('optWeather').checked=!!config.weather;
+ document.getElementById('optPhotos').checked=!!config.photos;
+ document.getElementById('optPrayer').checked=!!config.prayer;
+ document.getElementById('optDua').checked=!!config.dua;
+ document.getElementById('optTransport').checked=!!config.transport;
+ document.getElementById('transportCity').value=config.transportCity||'auto';
+ document.getElementById('sgBusStopCode').value=config.sgBusStopCode||'';
+ document.getElementById('sgServiceNo').value=config.sgServiceNo||'';
+ document.getElementById('ltaKey').value=config.ltaKey||'';
+ document.getElementById('secondCity').value=config.secondCity||'';
+ document.getElementById('secondOffset').value=config.secondOffset===null?'':config.secondOffset;
+ window.scrollTo(0,0);
+}
+function saveSetup(){
+ config.place=document.getElementById('placeInput').value||config.place;
+ config.weather=document.getElementById('optWeather').checked;
+ config.photos=document.getElementById('optPhotos').checked;
+ config.prayer=document.getElementById('optPrayer').checked;
+ config.dua=document.getElementById('optDua').checked;
+ config.transport=document.getElementById('optTransport').checked;
+ config.transportCity=document.getElementById('transportCity').value;
+ config.sgBusStopCode=document.getElementById('sgBusStopCode').value;
+ config.sgServiceNo=document.getElementById('sgServiceNo').value;
+ config.ltaKey=document.getElementById('ltaKey').value;
+ config.secondCity=document.getElementById('secondCity').value;
+ var off=parseFloat(document.getElementById('secondOffset').value);
+ config.secondOffset=isNaN(off)?null:off;
+ saveConfig();
+ document.getElementById('setup').className='card hidden';
+ applyConfig();loadWeather();loadPrayer();
+}
+function applyConfig(){
+ document.getElementById('photoBox').style.display=config.photos?'block':'none';
+ document.getElementById('transport').className=config.transport?'transport':'transport hidden';
+ document.getElementById('dua').className=config.dua?'card':'card hidden';
+ if(!config.prayer){document.getElementById('prayers').innerHTML='';document.getElementById('next').innerHTML='';}
+}
+function findPlace(){
+ var q=document.getElementById('placeInput').value;
+ if(!q)return;
+ document.getElementById('placeStatus').innerHTML='Finding place…';
+ var url='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=en&format=json';
+ xhrJson(url,function(data){
+  if(data&&data.results&&data.results.length){
+   var r=data.results[0];
+   config.place=r.name+(r.country?', '+r.country:'');
+   config.lat=r.latitude;config.lon=r.longitude;
+   document.getElementById('placeInput').value=config.place;
+   document.getElementById('placeStatus').innerHTML='Found '+esc(config.place)+' ('+config.lat+', '+config.lon+')';
+  }else{document.getElementById('placeStatus').innerHTML='Place not found. Try a city or postcode.';}
+ },function(){document.getElementById('placeStatus').innerHTML='Could not search. Check internet.';});
+}
+function useBrowserLocation(){
+ if(!navigator.geolocation){document.getElementById('placeStatus').innerHTML='Device location not available.';return;}
+ navigator.geolocation.getCurrentPosition(function(pos){
+  config.lat=pos.coords.latitude;config.lon=pos.coords.longitude;config.place='Current location';
+  document.getElementById('placeInput').value=config.place;
+  document.getElementById('placeStatus').innerHTML='Location set.';
+ },function(){document.getElementById('placeStatus').innerHTML='Location permission denied.';});
+}
+function xhrJson(url,ok,fail){
+ var xhr=new XMLHttpRequest();xhr.open('GET',url,true);
+ xhr.onreadystatechange=function(){
+  if(xhr.readyState===4){
+   if(xhr.status>=200&&xhr.status<300){try{ok(JSON.parse(xhr.responseText));}catch(e){fail();}}
+   else fail();
+  }
+ };
+ xhr.onerror=fail;xhr.send();
+}
+function secondClock(now){
+ if(!config.secondCity||config.secondOffset===null)return '';
+ var utc=now.getTime()+now.getTimezoneOffset()*60000;
+ var d=new Date(utc+config.secondOffset*3600000);
+ return ' · '+esc(config.secondCity)+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function hijriDate(now){
+ var months=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab','Sha‘ban','Ramadan','Shawwal','Dhul-Qa‘dah','Dhul-Hijjah'];
+ try{
+  var parts=new Intl.DateTimeFormat('en-GB-u-ca-islamic',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(now);
+  var d='',m='',y='';
+  for(var i=0;i<parts.length;i++){
+   if(parts[i].type==='day')d=parts[i].value;
+   if(parts[i].type==='month')m=parseInt(parts[i].value,10);
+   if(parts[i].type==='year')y=parts[i].value;
+  }
+  if(d&&m&&y)return d+' '+months[m-1]+' '+y+' AH';
+ }catch(e){}
+ return '';
+}
+var duas=[
+'Rabbana atina fid-dunya hasanah, wa fil-akhirati hasanah, wa qina adhaban-nar. <small>Our Lord, give us good in this world and good in the Hereafter. Qur’an 2:201</small>',
+'Allahumma inni as’aluka ilman nafi‘an, wa rizqan tayyiban, wa amalan mutaqabbalan. <small>Beneficial knowledge, pure provision and accepted deeds. Ibn Majah 925</small>',
+'Ya Muqallibal-qulub, thabbit qalbi ala dinik. <small>O Turner of hearts, keep my heart firm upon Your religion. Tirmidhi 3522</small>',
+'Allahumma a‘inni ala dhikrika wa shukrika wa husni ibadatik. <small>Help me remember You, thank You and worship You well. Abu Dawud 1522</small>',
+'Hasbunallahu wa ni‘mal-wakil. <small>Allah is sufficient for us, and He is the best Disposer of affairs. Qur’an 3:173</small>'
+];
+function render(){
+ var now=new Date();
+ document.getElementById('date').innerHTML=now.toDateString()+' · '+esc(config.place||'Home');
+ var sub='';
+ if(config.prayer)sub+=hijriDate(now);
+ sub+=secondClock(now);
+ document.getElementById('subline').innerHTML=sub;
+ document.getElementById('clock').innerHTML=pad(now.getHours())+':'+pad(now.getMinutes());
+ if(config.dua){
+  var start=new Date(now.getFullYear(),0,0);
+  var day=Math.floor((now-start)/86400000);
+  document.getElementById('dua').innerHTML=duas[day%duas.length];
+ }
+}
+function weatherText(code){var m={0:'Clear',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm'};return m[code]||'Weather';}
+function rainAdvice(data){
+ if(!data.hourly||!data.hourly.time)return 'Rain: check before leaving';
+ var now=new Date(),maxProb=0,totalMm=0,found=0;
+ for(var i=0;i<data.hourly.time.length;i++){
+  var diff=(new Date(data.hourly.time[i])-now)/3600000;
+  if(diff>=-1&&diff<3){
+   found++;
+   var p=data.hourly.precipitation_probability?data.hourly.precipitation_probability[i]:0;
+   var mm=data.hourly.precipitation?data.hourly.precipitation[i]:0;
+   if(p>maxProb)maxProb=p;totalMm+=mm||0;
+  }
+ }
+ if(!found)return 'Rain: check before leaving';
+ var advice='No umbrella needed';
+ if(maxProb>=70||totalMm>=1)advice='Take umbrella';
+ else if(maxProb>=40||totalMm>=0.2)advice='Standby umbrella';
+ else if(maxProb>=20)advice='Light jacket is enough';
+ return advice+' · rain next 3h '+Math.round(maxProb)+'% · '+totalMm.toFixed(1)+' mm';
+}
+function showWeather(data,offline){
+ var c=data.current_weather;var when=new Date(data.saved_at);
+ var feels='';
+ if(data.current&&data.current.apparent_temperature!==undefined)feels=' · feels '+Math.round(data.current.apparent_temperature)+'°C';
+ document.getElementById('weather').innerHTML=esc(config.place)+' '+Math.round(c.temperature)+'°C'+feels+' · '+weatherText(c.weathercode)+' · wind '+Math.round(c.windspeed)+' km/h<small>'+rainAdvice(data)+'</small><small>'+(offline?'Offline · last saved ':'Updated ')+pad(when.getHours())+':'+pad(when.getMinutes())+'</small>';
+}
+function loadWeather(){
+ if(!config.weather){document.getElementById('weather').innerHTML='Weather off in Settings.';return;}
+ try{var cached=localStorage.getItem('oldAndroidDisplayWeather');if(cached)showWeather(JSON.parse(cached),true);}catch(e){}
+ var url='https://api.open-meteo.com/v1/forecast?latitude='+config.lat+'&longitude='+config.lon+'&current_weather=true&current=apparent_temperature&hourly=precipitation_probability,precipitation&forecast_days=2&timezone=auto';
+ xhrJson(url,function(data){
+  data.saved_at=new Date().toISOString();
+  try{localStorage.setItem('oldAndroidDisplayWeather',JSON.stringify(data));}catch(e){}
+  showWeather(data,false);
+ },function(){});
+}
+function loadPrayer(){
+ if(!config.prayer)return;
+ try{var cached=localStorage.getItem('oldAndroidDisplayPrayer');if(cached)showPrayer(JSON.parse(cached),true);}catch(e){}
+ var now=new Date();
+ var url='https://api.aladhan.com/v1/timings/'+now.getDate()+'-'+(now.getMonth()+1)+'-'+now.getFullYear()+'?latitude='+config.lat+'&longitude='+config.lon+'&method=3';
+ xhrJson(url,function(data){
+  data.saved_at=new Date().toISOString();
+  try{localStorage.setItem('oldAndroidDisplayPrayer',JSON.stringify(data));}catch(e){}
+  showPrayer(data,false);
+ },function(){});
+}
+function mins(t){var p=String(t).split(':');return parseInt(p[0],10)*60+parseInt(p[1],10);}
+function showPrayer(data,offline){
+ if(!data||!data.data||!data.data.timings)return;
+ var t=data.data.timings;
+ var names=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+ var html='',now=new Date(),cur=now.getHours()*60+now.getMinutes(),next='All prayers done for today';
+ for(var i=0;i<names.length;i++){
+  var time=String(t[names[i]]).substring(0,5);
+  html+='<div class="prayer"><div class="name">'+names[i]+'</div><div class="time">'+time+'</div></div>';
+  if(mins(time)>cur&&next==='All prayers done for today'){
+   var diff=mins(time)-cur;
+   next='Next: '+names[i]+' in '+Math.floor(diff/60)+'h '+(diff%60)+'m';
+  }
+ }
+ document.getElementById('prayers').innerHTML=html;
+ document.getElementById('next').innerHTML=next+(offline?' · cached':'');
+}
+function showPhoto(){
+ if(!photos.length)return;
+ document.getElementById('photo').src=photos[photoIndex];
+ document.getElementById('caption').innerHTML='Photo '+(photoIndex+1)+' of '+photos.length+(photosFixed?' · fixed':' · changing every '+(photoSpeed/1000)+'s');
+}
+function nextPhoto(){photoIndex=(photoIndex+1)%photos.length;showPhoto();restartTimer();}
+function prevPhoto(){photoIndex=(photoIndex-1+photos.length)%photos.length;showPhoto();restartTimer();}
+function restartTimer(){if(photoTimer)clearInterval(photoTimer);photoTimer=null;if(!photosFixed)photoTimer=setInterval(function(){photoIndex=(photoIndex+1)%photos.length;showPhoto();},photoSpeed);}
+function togglePhotos(){photosFixed=!photosFixed;document.getElementById('toggleBtn').innerHTML=photosFixed?'Resume changes':'Fix photo';showPhoto();restartTimer();}
+function setSpeed(ms){photoSpeed=ms;photosFixed=false;document.getElementById('toggleBtn').innerHTML='Fix photo';showPhoto();restartTimer();}
+document.getElementById('photo').onclick=nextPhoto;
+document.getElementById('photoPicker').onchange=function(e){
+ var files=e.target.files;if(!files||!files.length)return;
+ photos=[];
+ for(var i=0;i<files.length;i++)photos.push(URL.createObjectURL(files[i]));
+ photoIndex=0;showPhoto();restartTimer();
+};
+function transportProvider(){
+ if(config.transportCity&&config.transportCity!=='auto')return config.transportCity;
+ var place=(config.place||'').toLowerCase();
+ if(place.indexOf('singapore')>=0)return 'singapore';
+ if(place.indexOf('london')>=0)return 'london';
+ if(config.lat>1.15&&config.lat<1.55&&config.lon>103.55&&config.lon<104.15)return 'singapore';
+ if(config.lat>51.25&&config.lat<51.75&&config.lon>-0.65&&config.lon<0.35)return 'london';
+ return 'none';
+}
+function updateTransportHelp(){
+ var p=transportProvider();
+ var help=document.getElementById('transportHelp');
+ if(p==='london')help.innerHTML='London mode: search a TfL stop or station, choose it, then load live arrivals.';
+ else if(p==='singapore')help.innerHTML='Singapore mode: enter bus stop code and your LTA DataMall AccountKey in Settings, then load bus arrivals.';
+ else help.innerHTML='No transport provider for this location yet. Choose London or Singapore manually in Settings if needed.';
+ document.getElementById('stopSearch').style.display=p==='london'?'inline-block':'none';
+ document.getElementById('stopSelect').style.display=p==='london'?'inline-block':'none';
+}
+function searchStops(){
+ if(transportProvider()!=='london'){document.getElementById('transportStatus').innerHTML='Stop search is for London TfL mode.';return;}
+ var q=document.getElementById('stopSearch').value;if(!q)return;
+ document.getElementById('transportStatus').innerHTML='Searching TfL stops…';
+ xhrJson('https://api.tfl.gov.uk/StopPoint/Search/'+encodeURIComponent(q),function(data){
+  var sel=document.getElementById('stopSelect');sel.innerHTML='';
+  var matches=data.matches||[];
+  for(var i=0;i<matches.length;i++){
+   var o=document.createElement('option');o.value=matches[i].id;o.text=matches[i].name;sel.appendChild(o);
+  }
+  document.getElementById('transportStatus').innerHTML=matches.length?'Choose a stop, then Load arrivals.':'No stops found.';
+ },function(){document.getElementById('transportStatus').innerHTML='TfL search failed. Check internet.';});
+}
+function loadTransport(){
+ if(!config.transport){showSetup();return;}
+ document.getElementById('transport').className='transport';
+ updateTransportHelp();
+ if(transportProvider()==='singapore'){loadSingaporeTransport();return;}
+ if(transportProvider()!=='london'){
+  document.getElementById('transportStatus').innerHTML='No transport provider for this location yet.';
+  document.getElementById('transport').scrollIntoView();return;
+ }
+ var sel=document.getElementById('stopSelect');
+ var stopId=sel.value||config.stopId;
+ var stopName=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:config.stopName;
+ if(!stopId){document.getElementById('transportStatus').innerHTML='Search and choose a stop first.';document.getElementById('transport').scrollIntoView();return;}
+ config.stopId=stopId;config.stopName=stopName;saveConfig();
+ document.getElementById('stopName').innerHTML=esc(stopName||'Arrivals');
+ document.getElementById('transportStatus').innerHTML='Loading live TfL arrivals…';
+ xhrJson('https://api.tfl.gov.uk/StopPoint/'+encodeURIComponent(stopId)+'/Arrivals',function(items){
+  items.sort(function(a,b){return a.timeToStation-b.timeToStation;});
+  var html='';
+  for(var i=0;i<items.length&&i<12;i++){
+   var a=items[i],m=Math.max(0,Math.round(a.timeToStation/60));
+   html+='<li>'+esc(a.lineName||a.lineId)+' to '+esc(a.destinationName||a.towards)+'<span class="mins">'+(m===0?'due':m+' min')+'</span></li>';
+  }
+  document.getElementById('arrivals').innerHTML=html||'<li>No live times returned</li>';
+  var now=new Date();
+  document.getElementById('transportStatus').innerHTML='Updated '+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+ },function(){document.getElementById('transportStatus').innerHTML='Transport failed. Check internet or stop choice.';});
+ document.getElementById('transport').scrollIntoView();
+}
+function loadSingaporeTransport(){
+ document.getElementById('stopName').innerHTML='Singapore bus stop '+esc(config.sgBusStopCode||'');
+ if(!config.sgBusStopCode||!config.ltaKey){
+  document.getElementById('transportStatus').innerHTML='Add Singapore bus stop code and LTA DataMall AccountKey in Settings.';
+  document.getElementById('transport').scrollIntoView();return;
+ }
+ document.getElementById('transportStatus').innerHTML='Loading Singapore bus arrivals…';
+ var url='https://datamall2.mytransport.sg/ltaodataservice/v3/BusArrival?BusStopCode='+encodeURIComponent(config.sgBusStopCode);
+ if(config.sgServiceNo)url+='&ServiceNo='+encodeURIComponent(config.sgServiceNo);
+ var xhr=new XMLHttpRequest();xhr.open('GET',url,true);
+ xhr.setRequestHeader('AccountKey',config.ltaKey);
+ xhr.setRequestHeader('accept','application/json');
+ xhr.onreadystatechange=function(){
+  if(xhr.readyState!==4)return;
+  if(xhr.status<200||xhr.status>=300){
+   document.getElementById('transportStatus').innerHTML='Singapore transport failed. Check AccountKey, stop code, internet, or browser CORS limits.';
+   return;
+  }
+  try{
+   var data=JSON.parse(xhr.responseText);
+   var services=data.Services||[];var html='';var now=new Date();
+   for(var i=0;i<services.length;i++){
+    var svc=services[i];
+    var slots=['NextBus','NextBus2','NextBus3'];
+    for(var j=0;j<slots.length;j++){
+     var b=svc[slots[j]];
+     if(b&&b.EstimatedArrival){
+      var m=Math.max(0,Math.round((new Date(b.EstimatedArrival)-now)/60000));
+      html+='<li>Bus '+esc(svc.ServiceNo)+' · '+esc(b.Load||'')+'<span class="mins">'+(m===0?'due':m+' min')+'</span></li>';
+     }
+    }
+   }
+   document.getElementById('arrivals').innerHTML=html||'<li>No buses in service returned</li>';
+   document.getElementById('transportStatus').innerHTML='Updated '+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+  }catch(e){document.getElementById('transportStatus').innerHTML='Could not read Singapore bus response.';}
+ };
+ xhr.onerror=function(){document.getElementById('transportStatus').innerHTML='Singapore transport failed. Browser may block LTA CORS; a small proxy may be needed.';};
+ xhr.send();
+ document.getElementById('transport').scrollIntoView();
+}
+applyConfig();updateTransportHelp();render();showPhoto();restartTimer();loadWeather();loadPrayer();
+setInterval(render,1000);
+setInterval(loadWeather,30*60*1000);
+if(!saved)showSetup();
+</script>
+</body>
+</html>
