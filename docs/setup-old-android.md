@@ -1,0 +1,35 @@
+# Setup on an old Android phone or Fire tablet
+
+## Option A: open from the web
+
+Host `index.html` on GitHub Pages or any static host, open it in the device browser, complete setup, and bookmark it.
+
+Weather, prayer and transport need internet for fresh data. Clock, date, photos and cached data continue offline.
+
+## Option B: local folder
+
+Copy this structure to the device:
+
+```text
+OldAndroidDisplay/
+  index.html
+  photos/
+    photo1.jpg
+    photo2.jpg
+    photo3.jpg
+```
+
+Open `index.html` with a file manager or browser bookmark.
+
+Some old browsers block local pages from reading neighbouring files. If photos do not load from the folder, use the photo picker for the session or host the folder on your home network.
+
+## Fire tablet notes
+
+- Silk may block some local-file behaviour.
+- Total Commander can help move and unzip folders.
+- Keep the tablet plugged in and set display sleep to the longest available option.
+- Do not enable unknown-source installs unless you understand the APK source, and turn it back off afterwards.
+
+## Safety
+
+Old Android devices may no longer receive security updates. Use them as displays on a trusted network. Do not sign into banking, password managers or sensitive email on them.
