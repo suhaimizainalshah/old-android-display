@@ -33,3 +33,6 @@ Some old browsers block local pages from reading neighbouring files. If photos d
 ## Safety
 
 Old Android devices may no longer receive security updates. Use them as displays on a trusted network. Do not sign into banking, password managers or sensitive email on them.
+## Colours and contrast
+
+In Settings, choose a preset or custom colours. Keep strong contrast between text and background: at least 4.5:1 is the guide for normal text. The setup screen warns when a pair is below 4.5:1 and gives a stronger warning below 3:1. Test from where people will actually read the display, not only close up.

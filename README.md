@@ -93,3 +93,6 @@ Tips:
 ## Licence
 
 MIT. See `LICENSE`.
+## Colours
+
+Settings include colour presets and custom background, card, text and accent colours. The default dark colours are unchanged unless you choose otherwise. A contrast reminder checks text/background pairs: aim for at least 4.5:1 for normal text so the display stays readable across a room and in bright light. Warnings appear below 4.5:1, with a stronger warning below 3:1.
