@@ -24,6 +24,6 @@ jobs:
           npx --yes acorn@8.14.0 --ecma5 --silent /tmp/app.js
       - name: Browser tests
         run: |
-          pip install playwright==1.49.1
+          pip install playwright==1.66.1
           playwright install --with-deps chromium
           python3 tests/test_display.py

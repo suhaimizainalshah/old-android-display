@@ -104,7 +104,15 @@ class Case:
         return self.page.evaluate("JSON.parse(localStorage.getItem('oldAndroidDisplayConfig'))")
 
     def wait(self, name, part):
-        self.page.wait_for_function("([n,p])=>document.getElementById(n).textContent.indexOf(p)>=0", arg=[name, part], timeout=6000)
+        self.until("document.getElementById(%s).textContent.indexOf(%s)>=0" % (json.dumps(name), json.dumps(part)))
+
+    def until(self, check):
+        """Ask again and again from outside, because the page's security policy blocks waiting inside it."""
+        for _ in range(80):
+            if self.page.evaluate(check):
+                return
+            self.page.wait_for_timeout(100)
+        raise AssertionError("never happened: " + check)
 
     def tick(self, seconds):
         self.page.clock.run_for(seconds * 1000)
@@ -347,7 +355,7 @@ def london_stop_search_and_arrivals(new):
     c = new(saved=settings(weather=False, transport=True))
     c.answers = {
         "StopPoint/Search/Barbican": {"matches": [{"id": "940GZZLUBBN", "name": "Barbican Underground Station", "modes": ["tube"]}, {"id": "490000014A", "name": "Barbican Station", "modes": ["bus"], "towards": "Angel " + BAD}, {"id": "../bad", "name": "Bad"}]},
-        "940GZZLUBBN/Arrivals": [{"lineName": "Circle", "destinationName": "Hammersmith Underground Station", "platformName": "Westbound - Platform 1", "timeToStation": 300}, None, {"lineName": "Metropolitan", "destinationName": "Aldgate Underground Station", "timeToStation": 20}],
+        "940GZZLUBBN/Arrivals": [{"lineName": "Circle", "destinationName": "Hammersmith Underground Station", "platformName": "Westbound - Platform 1", "timeToStation": 330}, None, {"lineName": "Metropolitan", "destinationName": "Aldgate Underground Station", "timeToStation": 20}],
     }
     page = c.open()
     page.fill("#stopSearch", "Barbican")
@@ -464,7 +472,7 @@ def opens_without_internet_after_one_visit(new):
     page = c.open()
     page.evaluate("caches.open('someone-elses-cache')")
     page.evaluate("navigator.serviceWorker.ready.then(()=>1)")
-    page.wait_for_function("navigator.serviceWorker.controller")
+    c.until("!!navigator.serviceWorker.controller")
     c.context.set_offline(True)
     page.reload()
     assert re.match(r"\d\d:\d\d", c.text("clock"))
@@ -481,7 +489,7 @@ def every_screen_size_fits(new):
             for hour12, scale in (("24", 100), ("12", 150)):
                 c = new(saved=settings(colours=values, hour12=hour12, textSize=scale, **everything), size=size)
                 c.answers = {"api.open-meteo.com": forecast(), "aladhan": lambda u: month(2026, 12) if "2026/12" in u else month(2027, 1),
-                             "940GZZLUBBN/Arrivals": [{"lineName": "Hammersmith & City", "destinationName": "Hammersmith Underground Station", "platformName": "Westbound - Platform 1", "timeToStation": 300}]}
+                             "940GZZLUBBN/Arrivals": [{"lineName": "Hammersmith & City", "destinationName": "Hammersmith Underground Station", "platformName": "Westbound - Platform 1", "timeToStation": 330}]}
                 page = c.open()
                 c.wait("arrivals", "Hammersmith")
                 c.wait("weather", "7°C")
