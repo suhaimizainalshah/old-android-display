@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Old Android Display</title>
 <style>
-body{margin:0;background:#101820;color:#f4f1e8;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;background:#101820;background:var(--bg,#101820);color:#f4f1e8;color:var(--text,#f4f1e8);font-family:Arial,Helvetica,sans-serif}
 .wrap{padding:14px}.layout{display:table;width:100%;table-layout:fixed}.left{display:table-cell;width:64%;vertical-align:top;padding-right:12px}.right{display:table-cell;width:36%;vertical-align:top}
-.date{font-size:17px;color:#c9d4dc;line-height:1.3}.top{display:table;width:100%;table-layout:fixed}.clockCell{display:table-cell;width:42%;vertical-align:middle}.weatherCell{display:table-cell;width:58%;vertical-align:middle;padding-left:10px}
-.clock{font-size:68px;font-weight:bold;line-height:1;margin:4px 0}.card{background:#1b2833;border-radius:12px;padding:11px 13px;margin-top:9px;font-size:17px;line-height:1.35}
-.card small{display:block;color:#c9d4dc;font-size:13px;margin-top:2px}.next{font-size:25px;color:#f2c14e;margin:8px 0}
-.grid{display:table;width:100%;border-spacing:5px}.prayer{display:table-cell;background:#1b2833;border-radius:12px;padding:9px;width:20%;vertical-align:top}
-.name{font-size:16px;color:#c9d4dc}.time{font-size:28px;font-weight:bold}.photoBox{background:#1b2833;border-radius:16px;padding:8px;text-align:center}
-.photoBox img{max-width:100%;height:330px;object-fit:cover;border-radius:12px;background:#000}.caption{font-size:14px;color:#c9d4dc;margin-top:6px}
-button{display:inline-block;background:#f2c14e;color:#101820;border:0;border-radius:10px;padding:9px 12px;margin:5px 4px 0 0;font-size:15px;font-weight:bold}
-button.secondary{background:#2b3b49;color:#f4f1e8}input,select{font-size:16px;border-radius:9px;border:0;padding:9px;margin:4px;max-width:95%}
-label{display:block;margin:8px 0;font-size:16px}.hidden{display:none}.small{font-size:14px;color:#c9d4dc;line-height:1.4}
-.transport{margin-top:22px}.tgrid{display:table;width:100%;border-spacing:8px}.tcard{display:table-cell;background:#1b2833;border-radius:14px;padding:13px;width:50%;vertical-align:top}
-.tcard ul{list-style:none;padding:0;margin:0}.tcard li{font-size:17px;padding:5px 0;border-top:1px solid #2b3b49}.mins{float:right;color:#f2c14e;font-weight:bold}
+.date{font-size:17px;color:#c9d4dc;color:var(--muted,#c9d4dc);line-height:1.3}.top{display:table;width:100%;table-layout:fixed}.clockCell{display:table-cell;width:42%;vertical-align:middle}.weatherCell{display:table-cell;width:58%;vertical-align:middle;padding-left:10px}
+.clock{font-size:68px;font-weight:bold;line-height:1;margin:4px 0}.card{background:#1b2833;background:var(--card,#1b2833);border-radius:12px;padding:11px 13px;margin-top:9px;font-size:17px;line-height:1.35}
+.card small{display:block;color:#c9d4dc;color:var(--muted,#c9d4dc);font-size:13px;margin-top:2px}.next{font-size:25px;color:#f2c14e;color:var(--accent,#f2c14e);margin:8px 0}
+.grid{display:table;width:100%;border-spacing:5px}.prayer{display:table-cell;background:#1b2833;background:var(--card,#1b2833);border-radius:12px;padding:9px;width:20%;vertical-align:top}
+.name{font-size:16px;color:#c9d4dc;color:var(--muted,#c9d4dc)}.time{font-size:28px;font-weight:bold}.photoBox{background:#1b2833;background:var(--card,#1b2833);border-radius:16px;padding:8px;text-align:center}
+.photoBox img{max-width:100%;height:330px;object-fit:cover;border-radius:12px;background:#000}.caption{font-size:14px;color:#c9d4dc;color:var(--muted,#c9d4dc);margin-top:6px}
+button{display:inline-block;background:#f2c14e;background:var(--accent,#f2c14e);color:#101820;color:var(--bg,#101820);border:0;border-radius:10px;padding:9px 12px;margin:5px 4px 0 0;font-size:15px;font-weight:bold}
+button.secondary{background:#2b3b49;background:var(--panel2,#2b3b49);color:#f4f1e8;color:var(--text,#f4f1e8)}input,select{font-size:16px;border-radius:9px;border:0;padding:9px;margin:4px;max-width:95%}
+label{display:block;margin:8px 0;font-size:16px}.colourGrid{display:table;width:100%}.colourGrid label{display:table-cell;width:25%;padding-right:8px;vertical-align:top}.colourGrid input{width:90%;height:42px;padding:2px}.contrastWarn{border:2px solid #f2c14e;border:2px solid var(--accent,#f2c14e);border-radius:10px;padding:9px;margin:8px 0;font-size:15px;line-height:1.4}.hidden{display:none}.small{font-size:14px;color:#c9d4dc;color:var(--muted,#c9d4dc);line-height:1.4}
+.transport{margin-top:22px}.tgrid{display:table;width:100%;border-spacing:8px}.tcard{display:table-cell;background:#1b2833;background:var(--card,#1b2833);border-radius:14px;padding:13px;width:50%;vertical-align:top}
+.tcard ul{list-style:none;padding:0;margin:0}.tcard li{font-size:17px;padding:5px 0;border-top:1px solid #2b3b49;border-top:1px solid var(--panel2,#2b3b49)}.mins{float:right;color:#f2c14e;color:var(--accent,#f2c14e);font-weight:bold}
 @media(max-width:800px){.layout,.left,.right{display:block;width:auto;padding-right:0}.clock{font-size:58px}.grid{display:block}.prayer{display:block;width:auto;margin:6px 0}.photoBox img{height:300px}.tgrid,.tcard{display:block;width:auto;margin:8px 0}}
 </style>
 </head>
@@ -41,6 +41,17 @@ label{display:block;margin:8px 0;font-size:16px}.hidden{display:none}.small{font
 <label>LTA DataMall AccountKey, Singapore only, stored on this device<br><input id="ltaKey" type="password" placeholder="Your own key"></label>
 <label>Second city clock, optional<br><input id="secondCity" placeholder="e.g. Singapore"></label>
 <label>Second city UTC offset hours<br><input id="secondOffset" type="number" step="0.5" placeholder="8"></label>
+<h2>Colours</h2>
+<p class="small">Default colours stay as they are unless you change them. Contrast matters: text should stand out clearly from its background, especially across a room, in bright light, and for older eyes. Aim for at least 4.5:1 contrast for normal text.</p>
+<label>Colour preset<br><select id="colourPreset" onchange="applyColourPreset()"><option value="default">Default dark</option><option value="light">Light paper</option><option value="high">High contrast</option><option value="warm">Warm evening</option><option value="custom">Custom</option></select></label>
+<div class="colourGrid">
+<label>Background<br><input type="color" id="colourBg" value="#101820" onchange="customColours()"></label>
+<label>Cards<br><input type="color" id="colourCard" value="#1b2833" onchange="customColours()"></label>
+<label>Text<br><input type="color" id="colourText" value="#f4f1e8" onchange="customColours()"></label>
+<label>Accent<br><input type="color" id="colourAccent" value="#f2c14e" onchange="customColours()"></label>
+</div>
+<div id="contrastStatus" class="contrastWarn" aria-live="polite"></div>
+<button class="secondary" onclick="resetColours()">Reset default colours</button>
 <button onclick="saveSetup()">Save and start</button>
 </div>
 
@@ -96,8 +107,9 @@ label{display:block;margin:8px 0;font-size:16px}.hidden{display:none}.small{font
 </div>
 
 <script>
-var config={place:'London',lat:51.5074,lon:-0.1278,weather:true,photos:true,prayer:false,dua:false,transport:false,transportCity:'auto',secondCity:'',secondOffset:null,stopId:'',stopName:'',sgBusStopCode:'',sgServiceNo:'',ltaKey:''};
+var config={place:'London',lat:51.5074,lon:-0.1278,weather:true,photos:true,prayer:false,dua:false,transport:false,transportCity:'auto',secondCity:'',secondOffset:null,stopId:'',stopName:'',sgBusStopCode:'',sgServiceNo:'',ltaKey:'',colours:{preset:'default',bg:'#101820',card:'#1b2833',text:'#f4f1e8',muted:'#c9d4dc',accent:'#f2c14e',panel2:'#2b3b49'}};
 try{var saved=localStorage.getItem('oldAndroidDisplayConfig');if(saved)config=JSON.parse(saved);}catch(e){}
+if(!config.colours)config.colours={preset:'default',bg:'#101820',card:'#1b2833',text:'#f4f1e8',muted:'#c9d4dc',accent:'#f2c14e',panel2:'#2b3b49'};
 var photos=[];for(var i=1;i<=20;i++)photos.push('photos/photo'+i+'.jpg');
 var photoIndex=0,photoTimer=null,photoSpeed=20000,photosFixed=false;
 function pad(n){return (n<10?'0':'')+n;}
@@ -117,6 +129,7 @@ function showSetup(){
  document.getElementById('ltaKey').value=config.ltaKey||'';
  document.getElementById('secondCity').value=config.secondCity||'';
  document.getElementById('secondOffset').value=config.secondOffset===null?'':config.secondOffset;
+ fillColourControls();applyColours(false);
  window.scrollTo(0,0);
 }
 function saveSetup(){
@@ -133,15 +146,72 @@ function saveSetup(){
  config.secondCity=document.getElementById('secondCity').value;
  var off=parseFloat(document.getElementById('secondOffset').value);
  config.secondOffset=isNaN(off)?null:off;
+ readColourControls();
  saveConfig();
  document.getElementById('setup').className='card hidden';
  applyConfig();loadWeather();loadPrayer();
 }
 function applyConfig(){
+ applyColours(false);
  document.getElementById('photoBox').style.display=config.photos?'block':'none';
  document.getElementById('transport').className=config.transport?'transport':'transport hidden';
  document.getElementById('dua').className=config.dua?'card':'card hidden';
  if(!config.prayer){document.getElementById('prayers').innerHTML='';document.getElementById('next').innerHTML='';}
+}
+
+var colourPresets={
+ default:{preset:'default',bg:'#101820',card:'#1b2833',text:'#f4f1e8',muted:'#c9d4dc',accent:'#f2c14e',panel2:'#2b3b49'},
+ light:{preset:'light',bg:'#f7f3e8',card:'#ffffff',text:'#17202a',muted:'#46525c',accent:'#8a5a00',panel2:'#e7dfcf'},
+ high:{preset:'high',bg:'#000000',card:'#111111',text:'#ffffff',muted:'#f2f2f2',accent:'#ffff00',panel2:'#222222'},
+ warm:{preset:'warm',bg:'#211812',card:'#33241b',text:'#fff4e0',muted:'#e3c9a8',accent:'#ffb454',panel2:'#4a3423'}
+};
+function validColour(v,fallback){return /^#[0-9a-fA-F]{6}$/.test(v||'')?v:fallback;}
+function fillColourControls(){
+ var c=config.colours||colourPresets.default;
+ document.getElementById('colourPreset').value=c.preset||'custom';
+ document.getElementById('colourBg').value=validColour(c.bg,'#101820');
+ document.getElementById('colourCard').value=validColour(c.card,'#1b2833');
+ document.getElementById('colourText').value=validColour(c.text,'#f4f1e8');
+ document.getElementById('colourAccent').value=validColour(c.accent,'#f2c14e');
+}
+function readColourControls(){
+ var old=config.colours||colourPresets.default;
+ config.colours={preset:document.getElementById('colourPreset').value,bg:validColour(document.getElementById('colourBg').value,old.bg),card:validColour(document.getElementById('colourCard').value,old.card),text:validColour(document.getElementById('colourText').value,old.text),muted:old.muted||old.text,accent:validColour(document.getElementById('colourAccent').value,old.accent),panel2:old.panel2||old.card};
+ if(config.colours.preset==='custom')config.colours.muted=config.colours.text;
+}
+function applyColourPreset(){
+ var v=document.getElementById('colourPreset').value;
+ if(colourPresets[v]){config.colours=colourPresets[v];fillColourControls();}
+ else readColourControls();
+ applyColours(true);
+}
+function customColours(){document.getElementById('colourPreset').value='custom';readColourControls();applyColours(true);}
+function resetColours(){config.colours=colourPresets.default;fillColourControls();applyColours(true);}
+function luminance(hex){
+ var c=validColour(hex,'#000000'),rgb=[],i,v;
+ for(i=0;i<3;i++){v=parseInt(c.substr(1+i*2,2),16)/255;rgb.push(v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));}
+ return 0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2];
+}
+function contrastRatio(a,b){var l1=luminance(a),l2=luminance(b);if(l1<l2){var t=l1;l1=l2;l2=t;}return (l1+0.05)/(l2+0.05);}
+function applyColours(preview){
+ var c=config.colours||colourPresets.default,root=document.documentElement;
+ if(root.style&&root.style.setProperty){
+  root.style.setProperty('--bg',c.bg);root.style.setProperty('--card',c.card);root.style.setProperty('--text',c.text);
+  root.style.setProperty('--muted',c.muted||c.text);root.style.setProperty('--accent',c.accent);root.style.setProperty('--panel2',c.panel2||c.card);
+ }
+ document.body.style.background=c.bg;document.body.style.color=c.text;
+ var pairs=[['Text on background',contrastRatio(c.text,c.bg)],['Text on cards',contrastRatio(c.text,c.card)],['Accent on background',contrastRatio(c.accent,c.bg)],['Button text on accent',contrastRatio(c.bg,c.accent)]];
+ var worst=pairs[0],i;
+ for(i=1;i<pairs.length;i++)if(pairs[i][1]<worst[1])worst=pairs[i];
+ var el=document.getElementById('contrastStatus');
+ if(el){
+  var msg='Contrast check: '+worst[0]+' is '+worst[1].toFixed(1)+':1. ';
+  if(worst[1]<3)msg+='Strong warning: this is likely hard to read. Choose a much lighter text on dark background, or much darker text on light background.';
+  else if(worst[1]<4.5)msg+='Warning: below the 4.5:1 guide for normal text. It may look fine close up but be hard to read across a room.';
+  else msg+='Good: meets the 4.5:1 guide for normal text.';
+  el.innerHTML=esc(msg);
+ }
+ if(preview)saveConfig();
 }
 function findPlace(){
  var q=document.getElementById('placeInput').value;
