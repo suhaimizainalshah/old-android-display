@@ -1,477 +1,878 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<!-- The script only runs if its fingerprint here is right. See tests/csp_hash.py. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'sha256-9TzL3LemOnhSI9pr/H6RggS5y3GkHWT7kC9ENUnkvtE='; style-src 'unsafe-inline'; img-src 'self' data: file:; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://api.postcodes.io https://api.aladhan.com https://api.tfl.gov.uk https://arrivelah2.busrouter.sg; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101820">
 <title>Old Android Display</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 body{margin:0;background:#101820;background:var(--bg,#101820);color:#f4f1e8;color:var(--text,#f4f1e8);font-family:Arial,Helvetica,sans-serif}
-.wrap{padding:14px}.layout{display:table;width:100%;table-layout:fixed}.left{display:table-cell;width:64%;vertical-align:top;padding-right:12px}.right{display:table-cell;width:36%;vertical-align:top}
-.date{font-size:17px;color:#c9d4dc;color:var(--muted,#c9d4dc);line-height:1.3}.top{display:table;width:100%;table-layout:fixed}.clockCell{display:table-cell;width:42%;vertical-align:middle}.weatherCell{display:table-cell;width:58%;vertical-align:middle;padding-left:10px}
-.clock{font-size:68px;font-weight:bold;line-height:1;margin:4px 0}.card{background:#1b2833;background:var(--card,#1b2833);border-radius:12px;padding:11px 13px;margin-top:9px;font-size:17px;line-height:1.35}
-.card small{display:block;color:#c9d4dc;color:var(--muted,#c9d4dc);font-size:13px;margin-top:2px}.next{font-size:25px;color:#f2c14e;color:var(--accent,#f2c14e);margin:8px 0}
-.grid{display:table;width:100%;border-spacing:5px}.prayer{display:table-cell;background:#1b2833;background:var(--card,#1b2833);border-radius:12px;padding:9px;width:20%;vertical-align:top}
-.name{font-size:16px;color:#c9d4dc;color:var(--muted,#c9d4dc)}.time{font-size:28px;font-weight:bold}.photoBox{background:#1b2833;background:var(--card,#1b2833);border-radius:16px;padding:8px;text-align:center}
-.photoBox img{max-width:100%;height:330px;object-fit:cover;border-radius:12px;background:#000}.caption{font-size:14px;color:#c9d4dc;color:var(--muted,#c9d4dc);margin-top:6px}
-button{display:inline-block;background:#f2c14e;background:var(--accent,#f2c14e);color:#101820;color:var(--bg,#101820);border:0;border-radius:10px;padding:9px 12px;margin:5px 4px 0 0;font-size:15px;font-weight:bold}
-button.secondary{background:#2b3b49;background:var(--panel2,#2b3b49);color:#f4f1e8;color:var(--text,#f4f1e8)}input,select{font-size:16px;border-radius:9px;border:0;padding:9px;margin:4px;max-width:95%}
-label{display:block;margin:8px 0;font-size:16px}.colourGrid{display:table;width:100%}.colourGrid label{display:table-cell;width:25%;padding-right:8px;vertical-align:top}.colourGrid input{width:90%;height:42px;padding:2px}.contrastWarn{border:2px solid #f2c14e;border:2px solid var(--accent,#f2c14e);border-radius:10px;padding:9px;margin:8px 0;font-size:15px;line-height:1.4}.hidden{display:none}.small{font-size:14px;color:#c9d4dc;color:var(--muted,#c9d4dc);line-height:1.4}
-.transport{margin-top:22px}.tgrid{display:table;width:100%;border-spacing:8px}.tcard{display:table-cell;background:#1b2833;background:var(--card,#1b2833);border-radius:14px;padding:13px;width:50%;vertical-align:top}
-.tcard ul{list-style:none;padding:0;margin:0}.tcard li{font-size:17px;padding:5px 0;border-top:1px solid #2b3b49;border-top:1px solid var(--panel2,#2b3b49)}.mins{float:right;color:#f2c14e;color:var(--accent,#f2c14e);font-weight:bold}
-@media(max-width:800px){.layout,.left,.right{display:block;width:auto;padding-right:0}.clock{font-size:58px}.grid{display:block}.prayer{display:block;width:auto;margin:6px 0}.photoBox img{height:300px}.tgrid,.tcard{display:block;width:auto;margin:8px 0}}
+.wrap{padding:14px;position:relative}.layout{display:table;width:100%;table-layout:fixed}.left{display:table-cell;width:64%;vertical-align:top;padding-right:12px}.right{display:table-cell;width:36%;vertical-align:top}
+.full .left{display:block;width:auto;padding-right:0}.full .right{display:none}
+.date{font-size:19px;color:#c9d4dc;color:var(--muted,#c9d4dc);line-height:1.3}.top{display:table;width:100%;table-layout:fixed}.clockCell{display:table-cell;width:42%;vertical-align:middle}.weatherCell{display:table-cell;width:58%;vertical-align:middle;padding-left:10px}
+.clock{font-size:68px;font-weight:bold;line-height:1;margin:4px 0;white-space:nowrap}.clock span{font-size:26px;margin-left:6px}.h12 .clock{font-size:60px}
+.card{background:#1b2833;background:var(--card,#1b2833);border-radius:12px;padding:11px 13px;margin-top:9px;font-size:17px;line-height:1.35;word-wrap:break-word}
+.card small{display:block;color:#c9d4dc;color:var(--muted,#c9d4dc);font-size:14px;margin-top:2px}.next{font-size:25px;color:#f2c14e;color:var(--accent,#f2c14e);margin:10px 0 4px}
+.grid{display:table;width:100%;table-layout:fixed;border-spacing:5px}.prayer,.day{display:table-cell;background:#1b2833;background:var(--card,#1b2833);border-radius:12px;padding:9px;vertical-align:top;border:2px solid transparent}
+.prayer.isNext{border-color:#f2c14e;border-color:var(--accent,#f2c14e)}
+.day{text-align:center;font-size:15px;line-height:1.35}.day b{display:block;font-size:18px}
+.name{font-size:16px;color:#c9d4dc;color:var(--muted,#c9d4dc)}.time{font-size:26px;font-weight:bold;white-space:nowrap}.h12 .time{font-size:20px}
+.photoBox{background:#1b2833;background:var(--card,#1b2833);border-radius:16px;padding:8px;text-align:center}
+.photoBox img{max-width:100%;height:330px;object-fit:cover;border-radius:12px}.photoBox.whole img{width:100%;object-fit:contain}.caption{font-size:14px;color:#c9d4dc;color:var(--muted,#c9d4dc);margin:6px 0}
+button{display:inline-block;background:#f2c14e;background:var(--accent,#f2c14e);color:#101820;color:var(--bg,#101820);border:0;border-radius:10px;padding:12px 14px;margin:5px 4px 0 0;font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer}
+button.secondary{background:#2b3b49;background:var(--panel2,#2b3b49);color:#f4f1e8;color:var(--text,#f4f1e8)}
+button:focus,input:focus,select:focus,textarea:focus,a:focus{outline:3px solid #f2c14e;outline:3px solid var(--accent,#f2c14e);outline-offset:2px}
+input,select,textarea{font-size:16px;font-family:inherit;border-radius:9px;border:1px solid #77838c;padding:9px;margin:4px 0;max-width:95%;background:#fff;color:#17202a;box-sizing:border-box}
+input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin:0 8px 0 0}textarea{width:95%;height:120px;font-size:13px}
+label{display:block;margin:12px 0;font-size:16px}h1{font-size:27px;margin:4px 0}h2{font-size:20px;margin:22px 0 4px;padding-top:14px;border-top:1px solid #2b3b49;border-top:1px solid var(--panel2,#2b3b49)}
+.setup{max-width:760px;margin:0 auto 14px}.choices button{display:block;width:95%;text-align:left}
+.colourGrid{display:table;width:100%}.colourGrid label{display:table-cell;width:20%;padding-right:8px;vertical-align:top;font-size:14px}.colourGrid input{width:90%;height:42px;padding:2px 8px}
+.contrastWarn{border:2px solid #f2c14e;border:2px solid var(--accent,#f2c14e);border-radius:10px;padding:9px;margin:8px 0;font-size:15px;line-height:1.4}.hidden{display:none !important}.small{font-size:14px;color:#c9d4dc;color:var(--muted,#c9d4dc);line-height:1.4}a{color:inherit}
+.transport h2{border:0;padding:0;margin:0 0 4px}
+.transport ul{list-style:none;padding:0;margin:0}.transport li{font-size:18px;padding:7px 0;border-top:1px solid #2b3b49;border-top:1px solid var(--panel2,#2b3b49);overflow:hidden}.mins{float:right;padding-left:10px;color:#f2c14e;color:var(--accent,#f2c14e);font-weight:bold}
+#dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;display:none;z-index:9}
+.kiosk .ctl{display:none}.kiosk.awake .ctl{display:block}
+.stack .layout,.stack .left,.stack .right{display:block;width:auto;padding-right:0}.stack .right{margin-top:12px}.stack.full .right{display:none}.stack .clock{font-size:58px}.stack.h12 .clock{font-size:44px}.stack .clock span{font-size:20px}
+.phone .top,.phone .clockCell,.phone .weatherCell{display:block;width:auto;padding:0}.phone .clock{font-size:72px}.phone.h12 .clock{font-size:64px}.phone .prayers{display:block}.phone .prayer{display:block;overflow:hidden;margin:6px 0}.phone .prayer .name{float:left;line-height:30px}.phone .prayer .time{float:right;font-size:24px}
+.phone .forecast{display:block}.phone .day{display:block;margin:6px 0;padding:8px 10px;text-align:left;font-size:14px}.phone .transport li{font-size:16px}.phone .day div,.phone .day span,.phone .day b{display:inline-block;margin-right:8px;white-space:nowrap}
+.phone .colourGrid,.phone .colourGrid label{display:block;width:auto}.phone .colourGrid input{width:140px;display:block}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div id="setup" class="card hidden">
+<div class="wrap" id="wrap">
+<div id="setup" class="card setup hidden">
 <h1>Set up this display</h1>
-<p class="small">Settings stay on this device. No account. No tracking.</p>
-<label>Place name or postcode<br><input id="placeInput" placeholder="e.g. London, Manchester, Singapore"></label>
-<button onclick="findPlace()">Find place</button>
-<button class="secondary" onclick="useBrowserLocation()">Use device location</button>
-<div id="placeStatus" class="small"></div>
-<label><input type="checkbox" id="optWeather" checked> Weather and umbrella advice</label>
-<label><input type="checkbox" id="optPhotos" checked> Photo slideshow</label>
-<label><input type="checkbox" id="optPrayer"> Prayer times and Hijri date</label>
-<label><input type="checkbox" id="optDua"> Daily dua / supplication</label>
-<label><input type="checkbox" id="optTransport"> Transport arrivals</label>
-<label>Transport city<br><select id="transportCity"><option value="auto">Auto from location</option><option value="london">London, TfL</option><option value="singapore">Singapore, LTA buses</option><option value="none">None</option></select></label>
-<label>Singapore bus stop code, if Singapore<br><input id="sgBusStopCode" placeholder="5 digits, e.g. 83139"></label>
-<label>Singapore service number, optional<br><input id="sgServiceNo" placeholder="e.g. 15"></label>
-<label>LTA DataMall AccountKey, Singapore only, stored on this device<br><input id="ltaKey" type="password" placeholder="Your own key"></label>
-<label>Second city clock, optional<br><input id="secondCity" placeholder="e.g. Singapore"></label>
-<label>Second city UTC offset hours<br><input id="secondOffset" type="number" step="0.5" placeholder="8"></label>
+<p class="small">Settings stay on this device. No account. No tracking. Nothing changes until you press Save.</p>
+<h2>Place</h2>
+<label for="placeInput">Place name or UK postcode</label>
+<input id="placeInput" maxlength="80" autocomplete="off">
+<div><button id="findBtn">Find place</button><button class="secondary" id="geoBtn">Use device location</button></div>
+<div id="placeStatus" class="small" aria-live="polite"></div>
+<div id="placeChoices" class="choices"></div>
+<h2>What to show</h2>
+<label><input type="checkbox" id="optWeather">Weather and umbrella advice</label>
+<label><input type="checkbox" id="optForecast">Five-day forecast</label>
+<label><input type="checkbox" id="optPhotos">Photo slideshow</label>
+<label><input type="checkbox" id="optPrayer">Prayer times and Hijri date</label>
+<label><input type="checkbox" id="optDua">Daily dua / supplication</label>
+<label><input type="checkbox" id="optTransport">Transport arrivals</label>
+<label>Note for the household, optional<br><input id="note" maxlength="200" placeholder="e.g. Bins out on Tuesday"></label>
+<label>Count down to, optional<br><input id="countName" maxlength="60" placeholder="e.g. Flight home"></label>
+<label>Date of that event<br><input id="countDate" type="date" placeholder="YYYY-MM-DD"></label>
+<h2>Clock and units</h2>
+<label>Clock<br><select id="hour12"><option value="24">24 hour</option><option value="12">12 hour</option></select></label>
+<label>Units<br><select id="units"><option value="metric">°C and km/h</option><option value="uk">°C and mph</option><option value="us">°F and mph</option></select></label>
+<label for="secondCity">Second city clock, optional</label>
+<input id="secondCity" maxlength="60" placeholder="e.g. Singapore">
+<div><button class="secondary" id="findSecondBtn">Find second city</button></div>
+<div id="secondStatus" class="small" aria-live="polite"></div>
+<div id="secondChoices" class="choices"></div>
+<label>Hours from UTC, only if the city cannot be found<br><input id="secondOffset" type="number" step="0.25" min="-12" max="14" placeholder="8"></label>
+<div id="prayerSetup">
+<h2>Prayer times</h2>
+<p class="small">These are calculated start times, not mosque jama'ah times. Choose the method your mosque uses, then compare the result with its timetable.</p>
+<label>Calculation method<br><select id="method"></select></label>
+<label>Asr<br><select id="school"><option value="0">Standard: Shafi'i, Maliki, Hanbali</option><option value="1">Hanafi</option></select></label>
+<p class="small">Minutes to add or take away, to match a local timetable</p>
+<div class="colourGrid" id="tunes"></div>
+<label>Hijri date, days to add or take away<br><select id="hijriAdjust"><option value="-2">-2</option><option value="-1">-1</option><option value="0">0</option><option value="1">+1</option><option value="2">+2</option></select></label>
+</div>
+<div id="transportSetup">
+<h2>Transport</h2>
+<label>City<br><select id="transportCity"><option value="auto">Auto from place</option><option value="london">London, TfL</option><option value="singapore">Singapore, buses</option><option value="none">None</option></select></label>
+<label>Singapore bus stop code<br><input id="sgBusStopCode" maxlength="7" inputmode="numeric" placeholder="5 digits, e.g. 83139"></label>
+<label>Singapore bus numbers, optional<br><input id="sgServiceNo" maxlength="40" placeholder="e.g. 15, 31"></label>
+<p class="small">Singapore times come from ArriveLah, an independent service that passes on Land Transport Authority data. No key is needed. London stops are chosen on the main screen.</p>
+</div>
+<h2>Photos</h2>
+<p class="small">Photos you pick are made smaller and kept on this device only.</p>
+<label for="photoPicker">Add photos</label>
+<input type="file" id="photoPicker" accept="image/*" multiple>
+<div><button class="secondary" id="clearPhotosBtn">Remove all picked photos</button></div>
+<div id="photoStatus" class="small" aria-live="polite"></div>
+<label>Change photo every<br><select id="photoSpeed"><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="60">1 minute</option><option value="600">10 minutes</option><option value="3600">1 hour</option></select></label>
+<label><input type="checkbox" id="photoShuffle">Random order</label>
+<label><input type="checkbox" id="photoWhole">Show the whole photo, not cropped</label>
+<h2>Screen</h2>
+<label>Text size<br><select id="textSize"><option value="100">Normal</option><option value="125">Large</option><option value="150">Very large</option></select></label>
+<label><input type="checkbox" id="kiosk">Hide buttons. Tap the screen to bring them back</label>
+<label><input type="checkbox" id="awake">Ask the browser to keep the screen on</label>
+<div id="awakeStatus" class="small" aria-live="polite"></div>
+<label><input type="checkbox" id="shift">Move everything slightly every few minutes, to reduce screen marks</label>
+<label><input type="checkbox" id="night">Darken the page at night</label>
+<label>From<br><input id="nightFrom" type="time" placeholder="22:00"></label>
+<label>To<br><input id="nightTo" type="time" placeholder="07:00"></label>
+<label>How dark<br><select id="nightLevel"><option value="40">A little</option><option value="65">Medium</option><option value="85">Very dark</option></select></label>
 <h2>Colours</h2>
-<p class="small">Default colours stay as they are unless you change them. Contrast matters: text should stand out clearly from its background, especially across a room, in bright light, and for older eyes. Aim for at least 4.5:1 contrast for normal text.</p>
-<label>Colour preset<br><select id="colourPreset" onchange="applyColourPreset()"><option value="default">Default dark</option><option value="light">Light paper</option><option value="high">High contrast</option><option value="warm">Warm evening</option><option value="custom">Custom</option></select></label>
+<p class="small">Text should stand out clearly from its background, especially across a room, in bright light, and for older eyes. Aim for at least 4.5:1 contrast.</p>
+<label>Colour preset<br><select id="colourPreset"><option value="default">Default dark</option><option value="light">Light paper</option><option value="high">High contrast</option><option value="warm">Warm evening</option><option value="custom">Custom</option></select></label>
 <div class="colourGrid">
-<label>Background<br><input type="color" id="colourBg" value="#101820" onchange="customColours()"></label>
-<label>Cards<br><input type="color" id="colourCard" value="#1b2833" onchange="customColours()"></label>
-<label>Text<br><input type="color" id="colourText" value="#f4f1e8" onchange="customColours()"></label>
-<label>Accent<br><input type="color" id="colourAccent" value="#f2c14e" onchange="customColours()"></label>
+<label>Background<br><input type="color" id="colourBg"></label>
+<label>Cards<br><input type="color" id="colourCard"></label>
+<label>Text<br><input type="color" id="colourText"></label>
+<label>Accent<br><input type="color" id="colourAccent"></label>
 </div>
 <div id="contrastStatus" class="contrastWarn" aria-live="polite"></div>
-<button class="secondary" onclick="resetColours()">Reset default colours</button>
-<button onclick="saveSetup()">Save and start</button>
+<button class="secondary" id="resetColoursBtn">Reset default colours</button>
+<h2>Copy or delete settings</h2>
+<p class="small">Use this to set up a second device. The text includes your place and your note, but not your photos.</p>
+<label for="settingsText">Settings text</label>
+<textarea id="settingsText" spellcheck="false"></textarea>
+<div><button class="secondary" id="exportBtn">Show my settings</button><button class="secondary" id="importBtn">Load this text</button><button class="secondary" id="wipeBtn">Delete everything on this device</button></div>
+<div id="dataStatus" class="small" aria-live="polite"></div>
+<h2>Finish</h2>
+<div id="saveStatus" class="small" aria-live="polite"></div>
+<div><button id="saveBtn">Save and start</button><button class="secondary" id="cancelBtn">Cancel</button></div>
+<p class="small">Weather by <a href="https://open-meteo.com/">Open-Meteo</a>. UK postcodes by <a href="https://postcodes.io/">postcodes.io</a>. Prayer times by <a href="https://aladhan.com/">AlAdhan</a>. London arrivals powered by <a href="https://tfl.gov.uk/info-for/open-data-users/">TfL Open Data</a>. Singapore buses by <a href="https://github.com/cheeaun/arrivelah">ArriveLah</a>.</p>
 </div>
 
+<div id="main">
 <div class="layout">
 <div class="left">
 <div class="date" id="date"></div>
 <div class="date" id="subline"></div>
 <div class="top">
 <div class="clockCell"><div class="clock" id="clock">--:--</div></div>
-<div class="weatherCell"><div class="card" id="weather">Weather off or loading…</div></div>
+<div class="weatherCell"><div class="card" id="weather"></div></div>
 </div>
+<div class="grid forecast" id="forecast"></div>
 <div class="next" id="next"></div>
-<div class="grid" id="prayers"></div>
+<div class="grid prayers" id="prayers"></div>
+<div class="small" id="prayerNote"></div>
+<div class="card hidden" id="count"></div>
+<div class="card hidden" id="noteCard"></div>
 <div class="card hidden" id="dua"></div>
-<div>
-<button class="secondary" onclick="showSetup()">Settings</button>
-<button class="secondary" onclick="loadWeather()">Refresh weather</button>
-<button class="secondary" onclick="loadTransport()">Transport</button>
+<div class="card transport hidden" id="transport">
+<h2 id="stopName">Transport</h2>
+<ul id="arrivals"></ul>
+<div id="transportStatus" class="small"></div>
+<div class="ctl" id="stopTools">
+<label for="stopSearch">Find a London stop or station</label>
+<input id="stopSearch" maxlength="60" placeholder="e.g. Barbican">
+<button class="secondary" id="stopBtn">Search</button>
+<div id="stopStatus" class="small" aria-live="polite"></div>
+<div id="stopChoices" class="choices"></div>
 </div>
-<p class="small">Offline: clock, date, photos and cached weather/prayer times still work. Transport needs internet.</p>
 </div>
-
+<div class="ctl">
+<button class="secondary" id="settingsBtn">Settings</button>
+<button class="secondary" id="refreshBtn">Refresh now</button>
+<button class="secondary" id="fullBtn">Full screen</button>
+</div>
+</div>
 <div class="right">
 <div class="photoBox" id="photoBox">
-<img id="photo" alt="Display photo">
+<img id="photo" class="hidden" alt="Photo from your slideshow">
 <div class="caption" id="caption"></div>
-<div>
-<button onclick="prevPhoto()">Prev</button>
-<button id="toggleBtn" onclick="togglePhotos()">Fix photo</button>
-<button onclick="nextPhoto()">Next</button>
-</div>
-<div>
-<button class="secondary" onclick="setSpeed(10000)">10s</button>
-<button class="secondary" onclick="setSpeed(20000)">20s</button>
-<button class="secondary" onclick="setSpeed(60000)">1 min</button>
-</div>
-<p class="small">For local installs, add photos/photo1.jpg, photo2.jpg, and so on. Or pick photos for this session.</p>
-<input type="file" id="photoPicker" accept="image/*" multiple>
+<div class="ctl">
+<button class="secondary" id="prevBtn">Previous</button>
+<button class="secondary" id="toggleBtn">Pause</button>
+<button class="secondary" id="nextBtn">Next</button>
 </div>
 </div>
 </div>
-
-<div class="transport hidden" id="transport">
-<h2>Transport</h2>
-<p class="small" id="transportHelp">Transport provider depends on location: London uses TfL, Singapore uses LTA bus arrivals with your own DataMall key.</p>
-<input id="stopSearch" placeholder="e.g. Barbican, Farringdon, Angel">
-<button onclick="searchStops()">Search stops</button>
-<select id="stopSelect"></select>
-<button onclick="loadTransport()">Load arrivals</button>
-<div id="transportStatus" class="small"></div>
-<div class="tgrid"><div class="tcard"><h3 id="stopName">Arrivals</h3><ul id="arrivals"><li>Not loaded yet</li></ul></div></div>
 </div>
 </div>
+</div>
+<div id="dim"></div>
+<noscript><p>This display needs JavaScript.</p></noscript>
 
 <script>
-var config={place:'London',lat:51.5074,lon:-0.1278,weather:true,photos:true,prayer:false,dua:false,transport:false,transportCity:'auto',secondCity:'',secondOffset:null,stopId:'',stopName:'',sgBusStopCode:'',sgServiceNo:'',ltaKey:'',colours:{preset:'default',bg:'#101820',card:'#1b2833',text:'#f4f1e8',muted:'#c9d4dc',accent:'#f2c14e',panel2:'#2b3b49'}};
-try{var saved=localStorage.getItem('oldAndroidDisplayConfig');if(saved)config=JSON.parse(saved);}catch(e){}
-if(!config.colours)config.colours={preset:'default',bg:'#101820',card:'#1b2833',text:'#f4f1e8',muted:'#c9d4dc',accent:'#f2c14e',panel2:'#2b3b49'};
-var photos=[];for(var i=1;i<=20;i++)photos.push('photos/photo'+i+'.jpg');
-var photoIndex=0,photoTimer=null,photoSpeed=20000,photosFixed=false;
-function pad(n){return (n<10?'0':'')+n;}
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function saveConfig(){try{localStorage.setItem('oldAndroidDisplayConfig',JSON.stringify(config));}catch(e){}}
-function showSetup(){
- document.getElementById('setup').className='card';
- document.getElementById('placeInput').value=config.place||'';
- document.getElementById('optWeather').checked=!!config.weather;
- document.getElementById('optPhotos').checked=!!config.photos;
- document.getElementById('optPrayer').checked=!!config.prayer;
- document.getElementById('optDua').checked=!!config.dua;
- document.getElementById('optTransport').checked=!!config.transport;
- document.getElementById('transportCity').value=config.transportCity||'auto';
- document.getElementById('sgBusStopCode').value=config.sgBusStopCode||'';
- document.getElementById('sgServiceNo').value=config.sgServiceNo||'';
- document.getElementById('ltaKey').value=config.ltaKey||'';
- document.getElementById('secondCity').value=config.secondCity||'';
- document.getElementById('secondOffset').value=config.secondOffset===null?'':config.secondOffset;
- fillColourControls();applyColours(false);
- window.scrollTo(0,0);
-}
-function saveSetup(){
- config.place=document.getElementById('placeInput').value||config.place;
- config.weather=document.getElementById('optWeather').checked;
- config.photos=document.getElementById('optPhotos').checked;
- config.prayer=document.getElementById('optPrayer').checked;
- config.dua=document.getElementById('optDua').checked;
- config.transport=document.getElementById('optTransport').checked;
- config.transportCity=document.getElementById('transportCity').value;
- config.sgBusStopCode=document.getElementById('sgBusStopCode').value;
- config.sgServiceNo=document.getElementById('sgServiceNo').value;
- config.ltaKey=document.getElementById('ltaKey').value;
- config.secondCity=document.getElementById('secondCity').value;
- var off=parseFloat(document.getElementById('secondOffset').value);
- config.secondOffset=isNaN(off)?null:off;
- readColourControls();
- saveConfig();
- document.getElementById('setup').className='card hidden';
- applyConfig();loadWeather();loadPrayer();
-}
-function applyConfig(){
- applyColours(false);
- document.getElementById('photoBox').style.display=config.photos?'block':'none';
- document.getElementById('transport').className=config.transport?'transport':'transport hidden';
- document.getElementById('dua').className=config.dua?'card':'card hidden';
- if(!config.prayer){document.getElementById('prayers').innerHTML='';document.getElementById('next').innerHTML='';}
-}
-
+/* Plain older-style JavaScript, so weak browsers on old devices can run it.
+   Newer browser features are used only after checking that they exist.
+   Text from settings or the internet is only added as text, never as HTML.
+   After editing this script run: python3 tests/csp_hash.py --write */
+var KEY='oldAndroidDisplayConfig',WKEY='oldAndroidDisplayWeather',PKEY='oldAndroidDisplayPrayer';
 var colourPresets={
  default:{preset:'default',bg:'#101820',card:'#1b2833',text:'#f4f1e8',muted:'#c9d4dc',accent:'#f2c14e',panel2:'#2b3b49'},
  light:{preset:'light',bg:'#f7f3e8',card:'#ffffff',text:'#17202a',muted:'#46525c',accent:'#8a5a00',panel2:'#e7dfcf'},
  high:{preset:'high',bg:'#000000',card:'#111111',text:'#ffffff',muted:'#f2f2f2',accent:'#ffff00',panel2:'#222222'},
  warm:{preset:'warm',bg:'#211812',card:'#33241b',text:'#fff4e0',muted:'#e3c9a8',accent:'#ffb454',panel2:'#4a3423'}
 };
-function validColour(v,fallback){return /^#[0-9a-fA-F]{6}$/.test(v||'')?v:fallback;}
+var METHODS=[[-1,'Nearest authority, chosen by AlAdhan'],[3,'Muslim World League'],[11,'Singapore, MUIS'],[17,'Malaysia, JAKIM'],[20,'Indonesia, Kemenag'],[2,'North America, ISNA'],[15,'Moonsighting Committee'],[4,'Makkah, Umm al-Qura'],[5,'Egypt'],[1,'Karachi'],[8,'Gulf region'],[16,'Dubai'],[9,'Kuwait'],[10,'Qatar'],[23,'Jordan'],[13,'Turkey, Diyanet'],[12,'France'],[14,'Russia'],[18,'Tunisia'],[19,'Algeria'],[21,'Morocco'],[22,'Portugal'],[7,'Tehran'],[0,'Jafari']];
+var PRAYERS=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var HIJRI=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab','Sha‘ban','Ramadan','Shawwal','Dhul-Qa‘dah','Dhul-Hijjah'];
+var WEATHER={0:'Clear',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Light showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm, hail',99:'Thunderstorm, hail'};
+var duas=[
+['Rabbana atina fid-dunya hasanah, wa fil-akhirati hasanah, wa qina adhaban-nar.','Our Lord, give us good in this world and good in the Hereafter. Qur’an 2:201'],
+['Allahumma inni as’aluka ilman nafi‘an, wa rizqan tayyiban, wa amalan mutaqabbalan.','Beneficial knowledge, pure provision and accepted deeds. Ibn Majah 925'],
+['Ya Muqallibal-qulub, thabbit qalbi ala dinik.','O Turner of hearts, keep my heart firm upon Your religion. Tirmidhi 3522'],
+['Allahumma a‘inni ala dhikrika wa shukrika wa husni ibadatik.','Help me remember You, thank You and worship You well. Abu Dawud 1522'],
+['Hasbunallahu wa ni‘mal-wakil.','Allah is sufficient for us, and He is the best Disposer of affairs. Qur’an 3:173']
+];
+
+/* ---------- small helpers ---------- */
+function $(id){return document.getElementById(id);}
+function pad(n){return (n<10?'0':'')+n;}
+function setText(id,s){var el=$(id);s=String(s);if(el.textContent!==s)el.textContent=s;}
+function empty(el){while(el.firstChild)el.removeChild(el.firstChild);}
+function add(parent,tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;parent.appendChild(el);return el;}
+function addText(parent,text){parent.appendChild(document.createTextNode(text));}
+function show(id,on){var el=$(id),c=el.className.replace(/ ?hidden/g,'');el.className=on?c:c+' hidden';}
+function flag(name,on){var b=document.body,c=(' '+b.className+' ').replace(' '+name+' ',' ');b.className=(c+(on?name:'')).replace(/^\s+|\s+$/g,'');}
+function num(v,min,max,fallback){if(typeof v==='string'&&v)v=Number(v);return typeof v!=='number'||isNaN(v)||v<min||v>max?fallback:v;}
+function str(v,max){return typeof v==='string'?v.substring(0,max):'';}
+function trim(s){return String(s).replace(/^\s+|\s+$/g,'');}
+function match(v,pattern,fallback){return typeof v==='string'&&pattern.test(v)?v:fallback;}
+function oneOf(v,list,fallback){for(var i=0;i<list.length;i++)if(list[i]===v)return v;return fallback;}
+function validColour(v,fallback){return match(v,/^#[0-9a-fA-F]{6}$/,fallback);}
+function read(key){try{var v=JSON.parse(localStorage.getItem(key));return v&&typeof v==='object'?v:null;}catch(e){return null;}}
+function write(key,v){try{localStorage.setItem(key,JSON.stringify(v));return true;}catch(e){return false;}}
+function clockText(h,m){if(config.hour12!=='12')return pad(h)+':'+pad(m);return (h%12||12)+':'+pad(m)+(h<12?' am':' pm');}
+function ago(ms){var m=Math.max(0,Math.round((Date.now()-ms)/60000));if(m<2)return 'just now';if(m<60)return m+' min ago';return Math.round(m/60)+' h ago';}
+
+/* One answer per request, always: either ok(data) or fail(status). */
+function xhrJson(url,ok,fail){
+ var done=false,xhr=new XMLHttpRequest(),timer;
+ function end(good,value){if(done)return;done=true;clearTimeout(timer);if(good)ok(value);else fail(value);}
+ timer=setTimeout(function(){end(false,0);try{xhr.abort();}catch(e){}},20000);
+ xhr.onreadystatechange=function(){
+  if(xhr.readyState!==4)return;
+  if(xhr.status<200||xhr.status>=300){end(false,xhr.status);return;}
+  var data;
+  try{data=JSON.parse(xhr.responseText);}catch(e){end(false,-1);return;}
+  end(true,data);
+ };
+ xhr.onerror=function(){end(false,0);};
+ try{xhr.open('GET',url,true);xhr.send();}catch(e){end(false,0);}
+}
+function why(status,name){
+ if(status===429)return name+' has reached its free limit for now.';
+ if(status>0)return name+' gave an error ('+status+').';
+ if(status<0)return name+' sent an answer this page could not read.';
+ return 'No connection to '+name.replace(/^The/,'the')+'.';
+}
+
+/* ---------- settings ---------- */
+/* Saved or pasted settings are checked field by field. Anything odd falls back to the default. */
+var ZONE=/^[A-Za-z0-9_+\-\/]{1,50}$/,TIME=/^([01]\d|2[0-3]):[0-5]\d$/;
+function cleanConfig(raw){
+ var r=raw&&typeof raw==='object'?raw:{},c={},p=r.colours&&typeof r.colours==='object'?r.colours:{},d=colourPresets['default'],i;
+ function yes(name,fallback){return typeof r[name]==='boolean'?r[name]:fallback;}
+ c.place=str(r.place,80);c.lat=num(r.lat,-90,90,null);c.lon=num(r.lon,-180,180,null);c.zone=match(r.zone,ZONE,'');
+ if(!c.place||c.lat===null||c.lon===null){c.place='London';c.lat=51.51;c.lon=-0.13;c.zone='Europe/London';}
+ c.weather=yes('weather',true);c.forecast=yes('forecast',true);c.photos=yes('photos',true);
+ c.prayer=yes('prayer',false);c.dua=yes('dua',false);c.transport=yes('transport',false);
+ c.note=str(r.note,200);c.countName=str(r.countName,60);c.countDate=match(r.countDate,/^\d{4}-\d\d-\d\d$/,'');
+ c.hour12=oneOf(r.hour12,['24','12'],'24');c.units=oneOf(r.units,['metric','uk','us'],'metric');
+ c.secondCity=str(r.secondCity,60);c.secondOffset=num(r.secondOffset,-12,14,null);c.secondZone=match(r.secondZone,ZONE,'');
+ c.method=3;for(i=0;i<METHODS.length;i++)if(METHODS[i][0]===r.method)c.method=r.method;
+ c.school=r.school===1?1:0;c.hijriAdjust=Math.round(num(r.hijriAdjust,-2,2,0));c.tune=[];
+ for(i=0;i<5;i++)c.tune.push(Math.round(num(r.tune&&r.tune[i],-60,60,0)));
+ c.transportCity=oneOf(r.transportCity,['auto','london','singapore','none'],'auto');
+ c.stopId=match(r.stopId,/^[A-Za-z0-9]{1,30}$/,'');c.stopName=str(r.stopName,120);
+ c.sgBusStopCode=match(r.sgBusStopCode,/^\d{5}$/,'');c.sgServiceNo=str(r.sgServiceNo,40);
+ c.photoSpeed=oneOf(r.photoSpeed,[10,20,60,600,3600],20);c.photoShuffle=yes('photoShuffle',false);c.photoWhole=yes('photoWhole',false);
+ c.textSize=oneOf(r.textSize,[100,125,150],100);c.kiosk=yes('kiosk',false);c.awake=yes('awake',false);c.shift=yes('shift',true);
+ c.night=yes('night',false);c.nightLevel=oneOf(r.nightLevel,[40,65,85],65);
+ c.nightFrom=match(r.nightFrom,TIME,'22:00');c.nightTo=match(r.nightTo,TIME,'07:00');
+ c.colours={preset:oneOf(p.preset,['default','light','high','warm','custom'],'default'),bg:validColour(p.bg,d.bg),card:validColour(p.card,d.card),text:validColour(p.text,d.text),muted:validColour(p.muted,d.muted),accent:validColour(p.accent,d.accent),panel2:validColour(p.panel2,d.panel2)};
+ return c;
+}
+var saved=read(KEY),config=cleanConfig(saved),draft=null;
+/* Older versions kept a Singapore API key here. It is no longer needed, so remove it. */
+if(saved&&saved.ltaKey!==undefined)write(KEY,config);
+
+var CHECKS={optWeather:'weather',optForecast:'forecast',optPhotos:'photos',optPrayer:'prayer',optDua:'dua',optTransport:'transport',photoShuffle:'photoShuffle',photoWhole:'photoWhole',kiosk:'kiosk',awake:'awake',shift:'shift',night:'night'};
+var FIELDS=['note','countName','countDate','hour12','units','secondCity','method','school','hijriAdjust','transportCity','sgBusStopCode','sgServiceNo','photoSpeed','textSize','nightFrom','nightTo','nightLevel'];
+var NUMBERS=['method','school','hijriAdjust','photoSpeed','textSize','nightLevel'];
+function buildSetup(){
+ var i,o,l,n;
+ for(i=0;i<METHODS.length;i++){o=add($('method'),'option','',METHODS[i][1]);o.value=METHODS[i][0];}
+ for(i=0;i<5;i++){l=add($('tunes'),'label','',PRAYERS[i]);add(l,'br');n=add(l,'input');n.type='number';n.min=-60;n.max=60;n.id='tune'+i;}
+}
+function fillSetup(){
+ var id,i;
+ $('placeInput').value=draft.place;
+ for(id in CHECKS)$(id).checked=draft[CHECKS[id]];
+ for(i=0;i<FIELDS.length;i++)$(FIELDS[i]).value=String(draft[FIELDS[i]]);
+ for(i=0;i<5;i++)$('tune'+i).value=draft.tune[i];
+ $('secondOffset').value=draft.secondOffset===null?'':draft.secondOffset;
+ $('secondStatus').textContent=draft.secondZone?'Time zone: '+draft.secondZone:'';
+ fillColourControls();applyColours(draft.colours);showSections();
+}
+function showSections(){show('prayerSetup',$('optPrayer').checked);show('transportSetup',$('optTransport').checked);}
+function showSetup(){
+ var ids=['placeStatus','awakeStatus','dataStatus','photoStatus','saveStatus'],i;
+ draft=cleanConfig(config);
+ show('setup',true);show('main',false);show('cancelBtn',!!saved);
+ for(i=0;i<ids.length;i++)$(ids[i]).textContent='';
+ empty($('placeChoices'));empty($('secondChoices'));$('settingsText').value='';$('dim').style.display='none';
+ fillSetup();window.scrollTo(0,0);
+}
+function readSetup(){
+ var id,i,name,v;
+ for(id in CHECKS)draft[CHECKS[id]]=$(id).checked;
+ for(i=0;i<FIELDS.length;i++){name=FIELDS[i];v=$(name).value;draft[name]=oneOf(name,NUMBERS,'')?Number(v):v;}
+ draft.sgBusStopCode=draft.sgBusStopCode.replace(/\s/g,'');
+ for(i=0;i<5;i++)draft.tune[i]=$('tune'+i).value;
+ draft.secondOffset=$('secondOffset').value;
+}
+function saveSetup(){
+ readSetup();
+ if($('placeInput').value!==draft.place){$('saveStatus').textContent='The place has changed. Go to the top, press Find place and choose a result, so the weather matches.';return;}
+ if(draft.transport&&draft.sgBusStopCode&&!/^\d{5}$/.test(draft.sgBusStopCode)){$('saveStatus').textContent='A Singapore bus stop code has 5 digits.';return;}
+ config=cleanConfig(draft);saved=config;
+ if(!write(KEY,config))window.alert('This browser would not save the settings. They will last until the page closes.');
+ closeSetup();
+}
+function closeSetup(){draft=null;show('setup',false);show('main',true);applyConfig();window.scrollTo(0,0);}
+function applyConfig(){
+ var p=transportProvider();
+ applyColours(config.colours);
+ flag('h12',config.hour12==='12');flag('kiosk',config.kiosk);flag('full',!config.photos);
+ $('wrap').style.zoom=config.textSize/100;layout();
+ $('photoBox').className=config.photoWhole?'photoBox whole':'photoBox';
+ show('weather',config.weather);show('transport',config.transport);show('stopTools',p==='london');
+ show('noteCard',!!config.note);setText('noteCard',config.note);
+ lastMinute='';arrivals=[];arrivalsAt=0;transportError='';weatherError='';prayerError='';weatherWait=0;
+ empty($('arrivals'));empty($('stopChoices'));
+ keepAwake();render();startPhotos();loadWeather();loadPrayer();loadTransport();
+}
+function layout(){var w=(window.innerWidth||1024)/((draft?100:config.textSize)/100);flag('stack',w<800);flag('phone',w<520);}
+
+/* ---------- colours ---------- */
 function fillColourControls(){
- var c=config.colours||colourPresets.default;
- document.getElementById('colourPreset').value=c.preset||'custom';
- document.getElementById('colourBg').value=validColour(c.bg,'#101820');
- document.getElementById('colourCard').value=validColour(c.card,'#1b2833');
- document.getElementById('colourText').value=validColour(c.text,'#f4f1e8');
- document.getElementById('colourAccent').value=validColour(c.accent,'#f2c14e');
+ var c=draft.colours;$('colourPreset').value=c.preset;$('colourBg').value=c.bg;$('colourCard').value=c.card;$('colourText').value=c.text;$('colourAccent').value=c.accent;
 }
-function readColourControls(){
- var old=config.colours||colourPresets.default;
- config.colours={preset:document.getElementById('colourPreset').value,bg:validColour(document.getElementById('colourBg').value,old.bg),card:validColour(document.getElementById('colourCard').value,old.card),text:validColour(document.getElementById('colourText').value,old.text),muted:old.muted||old.text,accent:validColour(document.getElementById('colourAccent').value,old.accent),panel2:old.panel2||old.card};
- if(config.colours.preset==='custom')config.colours.muted=config.colours.text;
+function customColours(){
+ var o=draft.colours,text=validColour($('colourText').value,o.text),card=validColour($('colourCard').value,o.card);
+ draft.colours={preset:'custom',bg:validColour($('colourBg').value,o.bg),card:card,text:text,muted:text,accent:validColour($('colourAccent').value,o.accent),panel2:contrastRatio(text,o.panel2)>=4.5?o.panel2:card};
+ $('colourPreset').value='custom';applyColours(draft.colours);
 }
-function applyColourPreset(){
- var v=document.getElementById('colourPreset').value;
- if(colourPresets[v]){config.colours=colourPresets[v];fillColourControls();}
- else readColourControls();
- applyColours(true);
+function choosePreset(name){
+ if(!colourPresets[name]){customColours();return;}
+ draft.colours=cleanConfig({colours:colourPresets[name]}).colours;fillColourControls();applyColours(draft.colours);
 }
-function customColours(){document.getElementById('colourPreset').value='custom';readColourControls();applyColours(true);}
-function resetColours(){config.colours=colourPresets.default;fillColourControls();applyColours(true);}
 function luminance(hex){
  var c=validColour(hex,'#000000'),rgb=[],i,v;
  for(i=0;i<3;i++){v=parseInt(c.substr(1+i*2,2),16)/255;rgb.push(v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));}
  return 0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2];
 }
 function contrastRatio(a,b){var l1=luminance(a),l2=luminance(b);if(l1<l2){var t=l1;l1=l2;l2=t;}return (l1+0.05)/(l2+0.05);}
-function applyColours(preview){
- var c=config.colours||colourPresets.default,root=document.documentElement;
+function applyColours(c){
+ var root=document.documentElement;
  if(root.style&&root.style.setProperty){
   root.style.setProperty('--bg',c.bg);root.style.setProperty('--card',c.card);root.style.setProperty('--text',c.text);
-  root.style.setProperty('--muted',c.muted||c.text);root.style.setProperty('--accent',c.accent);root.style.setProperty('--panel2',c.panel2||c.card);
+  root.style.setProperty('--muted',c.muted);root.style.setProperty('--accent',c.accent);root.style.setProperty('--panel2',c.panel2);
  }
  document.body.style.background=c.bg;document.body.style.color=c.text;
- var pairs=[['Text on background',contrastRatio(c.text,c.bg)],['Text on cards',contrastRatio(c.text,c.card)],['Accent on background',contrastRatio(c.accent,c.bg)],['Button text on accent',contrastRatio(c.bg,c.accent)]];
- var worst=pairs[0],i;
+ var pairs=[['Text on background',contrastRatio(c.text,c.bg)],['Text on cards',contrastRatio(c.text,c.card)],['Accent on background',contrastRatio(c.accent,c.bg)],['Accent on cards',contrastRatio(c.accent,c.card)],['Button text on accent',contrastRatio(c.bg,c.accent)]];
+ var worst=pairs[0],i,msg;
  for(i=1;i<pairs.length;i++)if(pairs[i][1]<worst[1])worst=pairs[i];
- var el=document.getElementById('contrastStatus');
- if(el){
-  var msg='Contrast check: '+worst[0]+' is '+worst[1].toFixed(1)+':1. ';
-  if(worst[1]<3)msg+='Strong warning: this is likely hard to read. Choose a much lighter text on dark background, or much darker text on light background.';
-  else if(worst[1]<4.5)msg+='Warning: below the 4.5:1 guide for normal text. It may look fine close up but be hard to read across a room.';
-  else msg+='Good: meets the 4.5:1 guide for normal text.';
-  el.innerHTML=esc(msg);
- }
- if(preview)saveConfig();
+ msg='Contrast check: '+worst[0]+' is '+worst[1].toFixed(1)+':1. ';
+ if(worst[1]<3)msg+='Strong warning: this is likely hard to read. Choose a much lighter text on dark background, or much darker text on light background.';
+ else if(worst[1]<4.5)msg+='Warning: below the 4.5:1 guide for normal text. It may look fine close up but be hard to read across a room.';
+ else msg+='Good: meets the 4.5:1 guide for normal text.';
+ setText('contrastStatus',msg);
+}
+
+/* ---------- place search ---------- */
+/* Rounded to about 1 km. That is enough for weather and prayer times, and more private. */
+function near(v){return Math.round(v*100)/100;}
+function choices(boxId,list,pick){
+ var box=$(boxId),i;empty(box);
+ function button(item){var b=add(box,'button','secondary',item.label);b.onclick=function(){empty(box);pick(item);};}
+ for(i=0;i<list.length;i++)button(list[i]);
+}
+function geocode(q,boxId,statusId,pick){
+ $(statusId).textContent='Searching…';empty($(boxId));
+ xhrJson('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=8&language=en&format=json',function(data){
+  if(!draft)return;
+  var rows=data&&data.results&&data.results.length?data.results:[],list=[],i,r;
+  for(i=0;i<rows.length;i++){
+   r=rows[i];if(!r||typeof r.latitude!=='number'||typeof r.longitude!=='number')continue;
+   list.push({label:[r.name,r.admin1!==r.name?r.admin1:'',r.country].filter(Boolean).join(', '),name:String(r.name)+(r.country&&r.country!==r.name?', '+r.country:''),city:String(r.name),lat:r.latitude,lon:r.longitude,zone:r.timezone});
+  }
+  $(statusId).textContent=list.length?'Choose the right one.':'Not found. Try the nearest town or city.';
+  choices(boxId,list,pick);
+ },function(s){$(statusId).textContent=why(s,'Place search');});
+}
+function setPlace(p){
+ draft.place=p.name.substring(0,80);draft.lat=near(p.lat);draft.lon=near(p.lon);draft.zone=p.zone||'';
+ $('placeInput').value=draft.place;$('placeStatus').textContent='Set to '+draft.place+'. Press Save when you are ready.';$('saveStatus').textContent='';
 }
 function findPlace(){
- var q=document.getElementById('placeInput').value;
- if(!q)return;
- document.getElementById('placeStatus').innerHTML='Finding place…';
- var url='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=en&format=json';
- xhrJson(url,function(data){
-  if(data&&data.results&&data.results.length){
-   var r=data.results[0];
-   config.place=r.name+(r.country?', '+r.country:'');
-   config.lat=r.latitude;config.lon=r.longitude;
-   document.getElementById('placeInput').value=config.place;
-   document.getElementById('placeStatus').innerHTML='Found '+esc(config.place)+' ('+config.lat+', '+config.lon+')';
-  }else{document.getElementById('placeStatus').innerHTML='Place not found. Try a city or postcode.';}
- },function(){document.getElementById('placeStatus').innerHTML='Could not search. Check internet.';});
+ var q=trim($('placeInput').value),full=/^[a-z]{1,2}\d[a-z\d]? ?\d[a-z]{2}$/i.test(q),out=/^[a-z]{1,2}\d[a-z\d]?$/i.test(q);
+ if(q.length<2){$('placeStatus').textContent='Type a place first.';return;}
+ if(!full&&!out){geocode(q,'placeChoices','placeStatus',setPlace);return;}
+ $('placeStatus').textContent='Searching…';empty($('placeChoices'));
+ xhrJson('https://api.postcodes.io/'+(full?'postcodes/':'outcodes/')+encodeURIComponent(q.replace(/ /g,'')),function(data){
+  if(!draft)return;
+  var r=data&&data.result,area;
+  if(!r||typeof r.latitude!=='number'||typeof r.longitude!=='number'){$('placeStatus').textContent='That postcode has no location. Try the nearest town.';return;}
+  area=typeof r.admin_district==='string'?r.admin_district:(r.admin_district&&r.admin_district[0])||'';
+  /* Only the first half of the postcode goes on screen, since visitors can see it. */
+  setPlace({name:String(r.outcode||q).toUpperCase()+(area?', '+area:''),lat:r.latitude,lon:r.longitude,zone:'Europe/London'});
+ },function(s){$('placeStatus').textContent=s===404?'Postcode not found. Check it, or try the nearest town.':why(s,'Postcode search');});
 }
-function useBrowserLocation(){
- if(!navigator.geolocation){document.getElementById('placeStatus').innerHTML='Device location not available.';return;}
+function useDeviceLocation(){
+ if(!navigator.geolocation){$('placeStatus').textContent='Device location is not available here. Search for a place instead.';return;}
+ $('placeStatus').textContent='Asking the device…';
  navigator.geolocation.getCurrentPosition(function(pos){
-  config.lat=pos.coords.latitude;config.lon=pos.coords.longitude;config.place='Current location';
-  document.getElementById('placeInput').value=config.place;
-  document.getElementById('placeStatus').innerHTML='Location set.';
- },function(){document.getElementById('placeStatus').innerHTML='Location permission denied.';});
+  if(draft)setPlace({name:'Home',lat:pos.coords.latitude,lon:pos.coords.longitude,zone:''});
+ },function(){$('placeStatus').textContent='The device did not give a location. Search for a place instead.';},{timeout:20000,maximumAge:3600000});
 }
-function xhrJson(url,ok,fail){
- var xhr=new XMLHttpRequest();xhr.open('GET',url,true);
- xhr.onreadystatechange=function(){
-  if(xhr.readyState===4){
-   if(xhr.status>=200&&xhr.status<300){try{ok(JSON.parse(xhr.responseText));}catch(e){fail();}}
-   else fail();
-  }
- };
- xhr.onerror=fail;xhr.send();
+
+/* ---------- time ---------- */
+/* Wall clock time in a named zone, or null if this browser cannot work it out. */
+function zoneParts(date,zone){
+ if(!zone)return null;
+ try{
+  var s=date.toLocaleString('en-GB',{timeZone:zone,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),m=/(\d+)\/(\d+)\/(\d+)\D+(\d+):(\d+)/.exec(s);
+  return m?{y:+m[3],m:+m[2],d:+m[1],h:+m[4]%24,mi:+m[5]}:null;
+ }catch(e){return null;}
 }
-function secondClock(now){
- if(!config.secondCity||config.secondOffset===null)return '';
- var utc=now.getTime()+now.getTimezoneOffset()*60000;
- var d=new Date(utc+config.secondOffset*3600000);
- return ' · '+esc(config.secondCity)+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+function offsetParts(date,seconds){var d=new Date(date.getTime()+seconds*1000);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes()};}
+function deviceParts(date){return {y:date.getFullYear(),m:date.getMonth()+1,d:date.getDate(),h:date.getHours(),mi:date.getMinutes()};}
+function dayNumber(p){return Date.UTC(p.y,p.m-1,p.d)/86400000;}
+/* Time at the chosen place, for weather and prayer. The big clock always shows device time. */
+function placeParts(date){
+ var p=zoneParts(date,config.zone),w;if(p)return p;
+ w=weather();if(w&&typeof w.data.utc_offset_seconds==='number')return offsetParts(date,w.data.utc_offset_seconds);
+ return deviceParts(date);
+}
+function secondParts(now){
+ if(!config.secondCity)return null;
+ return zoneParts(now,config.secondZone)||(config.secondOffset===null?null:offsetParts(now,config.secondOffset*3600));
 }
 function hijriDate(now){
- var months=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab','Sha‘ban','Ramadan','Shawwal','Dhul-Qa‘dah','Dhul-Hijjah'];
  try{
-  var parts=new Intl.DateTimeFormat('en-GB-u-ca-islamic',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(now);
-  var d='',m='',y='';
-  for(var i=0;i<parts.length;i++){
-   if(parts[i].type==='day')d=parts[i].value;
-   if(parts[i].type==='month')m=parseInt(parts[i].value,10);
-   if(parts[i].type==='year')y=parts[i].value;
-  }
-  if(d&&m&&y)return d+' '+months[m-1]+' '+y+' AH';
+  var out={},i,parts=new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(now.getTime()+config.hijriAdjust*86400000));
+  for(i=0;i<parts.length;i++)out[parts[i].type]=parseInt(parts[i].value,10);
+  if(out.day&&HIJRI[out.month-1]&&out.year>1300&&out.year<1700)return out.day+' '+HIJRI[out.month-1]+' '+out.year+' AH';
  }catch(e){}
  return '';
 }
-var duas=[
-'Rabbana atina fid-dunya hasanah, wa fil-akhirati hasanah, wa qina adhaban-nar. <small>Our Lord, give us good in this world and good in the Hereafter. Qur’an 2:201</small>',
-'Allahumma inni as’aluka ilman nafi‘an, wa rizqan tayyiban, wa amalan mutaqabbalan. <small>Beneficial knowledge, pure provision and accepted deeds. Ibn Majah 925</small>',
-'Ya Muqallibal-qulub, thabbit qalbi ala dinik. <small>O Turner of hearts, keep my heart firm upon Your religion. Tirmidhi 3522</small>',
-'Allahumma a‘inni ala dhikrika wa shukrika wa husni ibadatik. <small>Help me remember You, thank You and worship You well. Abu Dawud 1522</small>',
-'Hasbunallahu wa ni‘mal-wakil. <small>Allah is sufficient for us, and He is the best Disposer of affairs. Qur’an 3:173</small>'
-];
+var lastMinute='',lastDay='';
 function render(){
- var now=new Date();
- document.getElementById('date').innerHTML=now.toDateString()+' · '+esc(config.place||'Home');
- var sub='';
- if(config.prayer)sub+=hijriDate(now);
- sub+=secondClock(now);
- document.getElementById('subline').innerHTML=sub;
- document.getElementById('clock').innerHTML=pad(now.getHours())+':'+pad(now.getMinutes());
- if(config.dua){
-  var start=new Date(now.getFullYear(),0,0);
-  var day=Math.floor((now-start)/86400000);
-  document.getElementById('dua').innerHTML=duas[day%duas.length];
- }
+ var now=new Date(),t=deviceParts(now),minute=[t.y,t.m,t.d,t.h,t.mi].join('-'),el=$('clock'),sub=[],s,h,diff;
+ if(minute===lastMinute||draft)return;
+ lastMinute=minute;
+ empty(el);addText(el,config.hour12==='12'?(t.h%12||12)+':'+pad(t.mi):pad(t.h)+':'+pad(t.mi));
+ if(config.hour12==='12')add(el,'span','',t.h<12?'am':'pm');
+ setText('date',DAYS[now.getDay()]+' '+t.d+' '+MONTHS[t.m-1]+' '+t.y+' · '+config.place);
+ h=config.prayer?hijriDate(now):'';if(h)sub.push(h);
+ s=secondParts(now);
+ if(s){diff=dayNumber(s)-dayNumber(t);sub.push(config.secondCity+' '+clockText(s.h,s.mi)+(diff>0?' tomorrow':diff<0?' yesterday':''));}
+ setText('subline',sub.join(' · '));
+ showCountdown(t);showDua(t);nightAndShift(t);showWeather();showPrayer();
+ if(lastDay&&lastDay!==dayNumber(t)){lastWeatherTry=0;lastPrayerTry=0;}
+ lastDay=dayNumber(t);
 }
-function weatherText(code){var m={0:'Clear',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm'};return m[code]||'Weather';}
+function showCountdown(t){
+ var p=config.countDate.split('-'),days=NaN,text='';
+ if(config.countName&&p.length===3)days=dayNumber({y:+p[0],m:+p[1],d:+p[2]})-dayNumber(t);
+ if(days>1)text=config.countName+' in '+days+' days';else if(days===1)text=config.countName+' tomorrow';else if(days===0)text=config.countName+' today';
+ show('count',!!text);setText('count',text);
+}
+function showDua(t){
+ var el=$('dua'),d=duas[(dayNumber(t)-dayNumber({y:t.y,m:1,d:0}))%duas.length];
+ show('dua',config.dua);empty(el);if(!config.dua)return;
+ addText(el,d[0]);add(el,'small','',d[1]);
+}
+function isNight(h,m){
+ function mins(t){return parseInt(t.substring(0,2),10)*60+parseInt(t.substring(3),10);}
+ var a=mins(config.nightFrom),b=mins(config.nightTo),n=h*60+m;
+ return a<b?n>=a&&n<b:a>b&&(n>=a||n<b);
+}
+function nightAndShift(t){
+ var step=config.shift?Math.floor(t.mi/4)%4:0;
+ $('dim').style.display=config.night&&isNight(t.h,t.mi)?'block':'none';$('dim').style.opacity=config.nightLevel/100;
+ $('wrap').style.left=(step===1||step===2?4:0)+'px';$('wrap').style.top=(step>1?4:0)+'px';
+}
+
+/* ---------- weather ---------- */
+var lastWeatherTry=0,weatherError='',weatherWait=0;
+function hereKey(){return config.lat+','+config.lon;}
+/* Saved weather counts only for this place, and only for two days. */
+function weather(){
+ var w=read(WKEY);
+ return w&&w.key===hereKey()&&typeof w.at==='number'&&Date.now()-w.at<172800000&&w.data&&w.data.current?w:null;
+}
+function degrees(c){return typeof c!=='number'?'?':Math.round(config.units==='us'?c*9/5+32:c)+'°';}
+function temp(c){return degrees(c)+(typeof c!=='number'?'':config.units==='us'?'F':'C');}
+function wind(k){return typeof k!=='number'?'?':config.units==='metric'?Math.round(k)+' km/h':Math.round(k*0.621371)+' mph';}
+/* Each hourly value covers the hour that ends at its time stamp. */
 function rainAdvice(data){
- if(!data.hourly||!data.hourly.time)return 'Rain: check before leaving';
- var now=new Date(),maxProb=0,totalMm=0,found=0;
- for(var i=0;i<data.hourly.time.length;i++){
-  var diff=(new Date(data.hourly.time[i])-now)/3600000;
-  if(diff>=-1&&diff<3){
-   found++;
-   var p=data.hourly.precipitation_probability?data.hourly.precipitation_probability[i]:0;
-   var mm=data.hourly.precipitation?data.hourly.precipitation[i]:0;
-   if(p>maxProb)maxProb=p;totalMm+=mm||0;
+ var h=data.hourly,max=0,mm=0,found=0,i,hours,advice='No umbrella needed';
+ if(!h||!h.time||!h.precipitation)return 'Rain: check before leaving';
+ for(i=0;i<h.time.length;i++){
+  hours=(h.time[i]*1000-Date.now())/3600000;
+  if(hours>0&&hours<=3&&typeof h.precipitation[i]==='number'){
+   found++;mm+=h.precipitation[i];max=Math.max(max,(h.precipitation_probability&&h.precipitation_probability[i])||0);
   }
  }
- if(!found)return 'Rain: check before leaving';
- var advice='No umbrella needed';
- if(maxProb>=70||totalMm>=1)advice='Take umbrella';
- else if(maxProb>=40||totalMm>=0.2)advice='Standby umbrella';
- else if(maxProb>=20)advice='Light jacket is enough';
- return advice+' · rain next 3h '+Math.round(maxProb)+'% · '+totalMm.toFixed(1)+' mm';
+ if(found<3)return 'Rain: check before leaving';
+ if(max>=70||mm>=1)advice='Take umbrella';
+ else if(max>=40||mm>=0.2)advice='Standby umbrella';
+ else if(max>=20)advice='Light jacket is enough';
+ return advice+' · rain next 3h '+Math.round(max)+'% · '+mm.toFixed(1)+' mm';
 }
-function showWeather(data,offline){
- var c=data.current_weather;var when=new Date(data.saved_at);
- var feels='';
- if(data.current&&data.current.apparent_temperature!==undefined)feels=' · feels '+Math.round(data.current.apparent_temperature)+'°C';
- document.getElementById('weather').innerHTML=esc(config.place)+' '+Math.round(c.temperature)+'°C'+feels+' · '+weatherText(c.weathercode)+' · wind '+Math.round(c.windspeed)+' km/h<small>'+rainAdvice(data)+'</small><small>'+(offline?'Offline · last saved ':'Updated ')+pad(when.getHours())+':'+pad(when.getMinutes())+'</small>';
+function atPlace(seconds,data){var t=new Date(seconds*1000);return zoneParts(t,config.zone)||offsetParts(t,data.utc_offset_seconds||0);}
+function sunTime(list,i,data){if(!list||typeof list[i]!=='number')return '?';var p=atPlace(list[i],data);return clockText(p.h,p.mi);}
+function pick(list,i){return list?list[i]:undefined;}
+function showWeather(){
+ var box=$('weather'),grid=$('forecast'),w,d,c,day,i,n,today,shown=0,cell,rain;
+ empty(box);empty(grid);if(!config.weather)return;
+ w=weather();
+ if(!w){addText(box,weatherError?'No weather yet':'Loading weather…');if(weatherError)add(box,'small','',weatherError+' It will try again.');return;}
+ d=w.data;c=d.current;day=d.daily;
+ addText(box,(Date.now()-w.at>5400000?'Last known: ':'')+temp(c.temperature_2m)+' · '+(WEATHER[c.weather_code]||'Weather'));
+ add(box,'small','','Feels '+temp(c.apparent_temperature)+' · wind '+wind(c.wind_speed_10m));
+ add(box,'small','',rainAdvice(d));
+ today=dayNumber(placeParts(new Date()));
+ if(day&&day.time)for(i=0;i<day.time.length;i++){
+  /* Noon of each day, so a clock change cannot move it to the day before. */
+  n=dayNumber(atPlace(day.time[i]+43200,d));
+  if(n===today)add(box,'small','','Sunrise '+sunTime(day.sunrise,i,d)+' · sunset '+sunTime(day.sunset,i,d));
+  if(n<today||!config.forecast||shown>=5)continue;
+  shown++;cell=add(grid,'div','day');
+  add(cell,'span','name',n===today?'Today':DAYS[new Date(n*86400000).getUTCDay()].substring(0,3));
+  add(cell,'b','',degrees(pick(day.temperature_2m_max,i))+' / '+degrees(pick(day.temperature_2m_min,i)));
+  add(cell,'div','',WEATHER[pick(day.weather_code,i)]||'');
+  rain=pick(day.precipitation_probability_max,i);if(typeof rain==='number')add(cell,'div','name','Rain '+rain+'%');
+ }
+ add(box,'small','','Updated '+ago(w.at)+(weatherError?' · '+weatherError:''));
 }
 function loadWeather(){
- if(!config.weather){document.getElementById('weather').innerHTML='Weather off in Settings.';return;}
- try{var cached=localStorage.getItem('oldAndroidDisplayWeather');if(cached)showWeather(JSON.parse(cached),true);}catch(e){}
- var url='https://api.open-meteo.com/v1/forecast?latitude='+config.lat+'&longitude='+config.lon+'&current_weather=true&current=apparent_temperature&hourly=precipitation_probability,precipitation&forecast_days=2&timezone=auto';
- xhrJson(url,function(data){
-  data.saved_at=new Date().toISOString();
-  try{localStorage.setItem('oldAndroidDisplayWeather',JSON.stringify(data));}catch(e){}
-  showWeather(data,false);
- },function(){});
+ if(!config.weather||!saved)return;
+ var key=hereKey();lastWeatherTry=Date.now();
+ xhrJson('https://api.open-meteo.com/v1/forecast?latitude='+config.lat+'&longitude='+config.lon+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=precipitation_probability,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=6&timeformat=unixtime&timezone=auto',function(data){
+  if(key!==hereKey())return;
+  if(!data||!data.current||typeof data.current.temperature_2m!=='number'){weatherError=why(-1,'The weather service');showWeather();return;}
+  weatherError='';weatherWait=0;write(WKEY,{key:key,at:Date.now(),data:data});learnZone(data.timezone);showWeather();
+ },function(s){if(key!==hereKey())return;weatherWait=s===429?3600000:300000;weatherError=why(s,'The weather service');showWeather();});
+}
+/* Device location comes without a time zone name, so take it from the first answer that has one. */
+function learnZone(z){
+ z=match(z,ZONE,'');if(config.zone||!z)return;
+ config.zone=z;write(KEY,config);
+}
+
+/* ---------- prayer times ---------- */
+/* A month of times is kept at once, so the display works through a long gap in the internet. */
+var lastPrayerTry=0,prayerError='';
+function prayerKey(){return [config.lat,config.lon,config.method,config.school].join(',');}
+function prayerCache(){var p=read(PKEY);return p&&p.key===prayerKey()&&p.months&&typeof p.months==='object'?p:{key:prayerKey(),months:{}};}
+function monthKey(y,m){return y+'-'+pad(m);}
+/* The day's times in minutes after midnight, with the person's own adjustments. Sunrise is last. */
+function prayerDay(cache,p){
+ var month=cache.months[monthKey(p.y,p.m)],row=month&&month[p.d-1],out=[],i;
+ if(!row||row.length!==6)return null;
+ for(i=0;i<6;i++){if(typeof row[i]!=='number')return null;out.push(i<5?row[i]+config.tune[i]:row[i]);}
+ return out;
+}
+function dayAfter(p){var d=new Date(Date.UTC(p.y,p.m-1,p.d+1));return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()};}
+function minutesText(n){n=(n+1440)%1440;return clockText(Math.floor(n/60),n%60);}
+function duration(m){return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m';}
+function showPrayer(){
+ var grid=$('prayers'),now,cache,today,cur,i,next=-1,wait,cell,note=[],tomorrow,dev,changed=false;
+ empty(grid);if(!config.prayer){setText('next','');setText('prayerNote','');return;}
+ now=placeParts(new Date());cache=prayerCache();today=prayerDay(cache,now);
+ if(!today){setText('next',prayerError?'No prayer times yet':'Loading prayer times…');setText('prayerNote',prayerError?prayerError+' It will try again.':'');return;}
+ cur=now.h*60+now.mi;
+ for(i=0;i<5;i++)if(next<0&&today[i]>=cur)next=i;
+ for(i=0;i<5;i++){
+  cell=add(grid,'div','prayer'+(i===next?' isNext':''));add(cell,'div','name',PRAYERS[i]);add(cell,'div','time',minutesText(today[i]));
+  if(config.tune[i])changed=true;
+ }
+ if(next>=0){wait=today[next]-cur;setText('next',wait===0?PRAYERS[next]+' now':'Next: '+PRAYERS[next]+' in '+duration(wait));}
+ else{tomorrow=prayerDay(cache,dayAfter(now));setText('next',tomorrow?'Next: Fajr tomorrow '+minutesText(tomorrow[0])+', in '+duration(1440-cur+tomorrow[0]):'All prayers done for today');}
+ note.push('Sunrise '+minutesText(today[5]));
+ dev=deviceParts(new Date());
+ if(dev.h!==now.h||dev.mi!==now.mi)note.push('times are for '+config.place+', where it is '+clockText(now.h,now.mi));
+ note.push(changed?'calculated, with your adjustments':'calculated');note.push('check your mosque for jama\'ah');
+ setText('prayerNote',note.join(' · '));
 }
 function loadPrayer(){
- if(!config.prayer)return;
- try{var cached=localStorage.getItem('oldAndroidDisplayPrayer');if(cached)showPrayer(JSON.parse(cached),true);}catch(e){}
- var now=new Date();
- var url='https://api.aladhan.com/v1/timings/'+now.getDate()+'-'+(now.getMonth()+1)+'-'+now.getFullYear()+'?latitude='+config.lat+'&longitude='+config.lon+'&method=3';
- xhrJson(url,function(data){
-  data.saved_at=new Date().toISOString();
-  try{localStorage.setItem('oldAndroidDisplayPrayer',JSON.stringify(data));}catch(e){}
-  showPrayer(data,false);
- },function(){});
+ if(!config.prayer||!saved)return;
+ var now=placeParts(new Date()),cache=prayerCache(),next=now.m===12?{y:now.y+1,m:1}:{y:now.y,m:now.m+1};
+ lastPrayerTry=Date.now();
+ if(!cache.months[monthKey(now.y,now.m)])fetchMonth(now.y,now.m);
+ if(now.d>=20&&!cache.months[monthKey(next.y,next.m)])fetchMonth(next.y,next.m);
 }
-function mins(t){var p=String(t).split(':');return parseInt(p[0],10)*60+parseInt(p[1],10);}
-function showPrayer(data,offline){
- if(!data||!data.data||!data.data.timings)return;
- var t=data.data.timings;
- var names=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
- var html='',now=new Date(),cur=now.getHours()*60+now.getMinutes(),next='All prayers done for today';
- for(var i=0;i<names.length;i++){
-  var time=String(t[names[i]]).substring(0,5);
-  html+='<div class="prayer"><div class="name">'+names[i]+'</div><div class="time">'+time+'</div></div>';
-  if(mins(time)>cur&&next==='All prayers done for today'){
-   var diff=mins(time)-cur;
-   next='Next: '+names[i]+' in '+Math.floor(diff/60)+'h '+(diff%60)+'m';
-  }
+/* Reads one month of the service's answer, or gives null if any day looks wrong. */
+function monthRows(rows,y,m){
+ var names=PRAYERS.concat('Sunrise'),month=[],i,j,row,t,hit;
+ if(!rows||rows.length!==new Date(Date.UTC(y,m,0)).getUTCDate())return null;
+ for(i=0;i<rows.length;i++){
+  row=[];t=rows[i]&&rows[i].timings;if(!t)return null;
+  for(j=0;j<6;j++){hit=/^(\d\d):(\d\d)/.exec(t[names[j]]);if(!hit||hit[1]>23||hit[2]>59)return null;row.push(hit[1]*60+(+hit[2]));}
+  /* Far north in summer, Isha can fall after midnight. Keep it at the end of its own day. */
+  if(row[4]<row[3])row[4]+=1440;
+  month.push(row);
  }
- document.getElementById('prayers').innerHTML=html;
- document.getElementById('next').innerHTML=next+(offline?' · cached':'');
+ return month;
+}
+function fetchMonth(y,m){
+ var key=prayerKey();
+ xhrJson('https://api.aladhan.com/v1/calendar/'+y+'/'+m+'?latitude='+config.lat+'&longitude='+config.lon+(config.method<0?'':'&method='+config.method)+'&school='+config.school,function(data){
+  if(key!==prayerKey())return;
+  var month=monthRows(data&&data.data,y,m),cache,k,now=placeParts(new Date());
+  if(!month){prayerError=why(-1,'The prayer time service');showPrayer();return;}
+  cache=prayerCache();for(k in cache.months)if(k<monthKey(now.y,now.m))delete cache.months[k];
+  cache.months[monthKey(y,m)]=month;prayerError='';write(PKEY,cache);
+  if(data.data[0].meta)learnZone(data.data[0].meta.timezone);
+  showPrayer();
+ },function(s){if(key!==prayerKey())return;prayerError=why(s,'The prayer time service');showPrayer();});
+}
+
+/* ---------- photos ---------- */
+/* Picked photos are kept in this browser's own storage. If there are none, photos/photo1.jpg to photo20.jpg are tried. */
+var photos=[],photoIndex=0,photoTimer=null,photoPaused=false,photoDb=null,photoDbTried=false,photoToken=0;
+function openPhotoDb(done){
+ var req,once=false;
+ if(photoDbTried){done();return;}
+ function finish(db){if(once)return;once=true;photoDb=db;photoDbTried=true;done();}
+ try{
+  req=window.indexedDB.open('oldAndroidDisplay',1);
+  req.onupgradeneeded=function(){req.result.createObjectStore('photos',{autoIncrement:true});};
+  req.onsuccess=function(){finish(req.result);};req.onerror=req.onblocked=function(){finish(null);};
+  setTimeout(function(){finish(null);},4000);
+ }catch(e){finish(null);}
+}
+function startPhotos(){
+ if(photoTimer)clearInterval(photoTimer);photoTimer=null;
+ if(!config.photos)return;
+ openPhotoDb(function(){
+  var list=[],req;
+  function ready(){
+   var i;
+   if(!list.length)for(i=0;i<photos.length;i++)if(photos[i].data)list.push(photos[i]);
+   if(!list.length)for(i=1;i<=20;i++)list.push({url:'photos/photo'+i+'.jpg'});
+   photos=list;photoIndex=config.photoShuffle?Math.floor(Math.random()*photos.length):0;showPhoto();photoClock();
+  }
+  if(!photoDb){ready();return;}
+  try{
+   /* Only keys are held in memory. Each photo is read when it is shown. */
+   req=photoDb.transaction('photos').objectStore('photos').openCursor();
+   req.onsuccess=function(){var c=req.result;if(c){list.push({key:c.key});c['continue']();}else ready();};req.onerror=ready;
+  }catch(e){ready();}
+ });
+}
+function photoSource(p,done){
+ var req;
+ if(!p.key){done(p.data||p.url);return;}
+ try{req=photoDb.transaction('photos').objectStore('photos').get(p.key);req.onsuccess=function(){done(req.result||'');};req.onerror=function(){done('');};}catch(e){done('');}
 }
 function showPhoto(){
- if(!photos.length)return;
- document.getElementById('photo').src=photos[photoIndex];
- document.getElementById('caption').innerHTML='Photo '+(photoIndex+1)+' of '+photos.length+(photosFixed?' · fixed':' · changing every '+(photoSpeed/1000)+'s');
+ var token=++photoToken,img=$('photo'),p=photos[photoIndex];
+ if(!p){show('photo',false);setText('caption','No photos yet. Add some in Settings.');return;}
+ photoSource(p,function(src){
+  if(token!==photoToken)return;
+  function missing(){
+   if(token!==photoToken)return;
+   photos.splice(photoIndex,1);if(photoIndex>=photos.length)photoIndex=0;
+   showPhoto();
+  }
+  if(!src){missing();return;}
+  img.onload=function(){show('photo',true);setText('caption','Photo '+(photoIndex+1)+' of '+photos.length+(photoPaused?' · paused':''));};
+  img.onerror=missing;img.src=src;
+ });
 }
-function nextPhoto(){photoIndex=(photoIndex+1)%photos.length;showPhoto();restartTimer();}
-function prevPhoto(){photoIndex=(photoIndex-1+photos.length)%photos.length;showPhoto();restartTimer();}
-function restartTimer(){if(photoTimer)clearInterval(photoTimer);photoTimer=null;if(!photosFixed)photoTimer=setInterval(function(){photoIndex=(photoIndex+1)%photos.length;showPhoto();},photoSpeed);}
-function togglePhotos(){photosFixed=!photosFixed;document.getElementById('toggleBtn').innerHTML=photosFixed?'Resume changes':'Fix photo';showPhoto();restartTimer();}
-function setSpeed(ms){photoSpeed=ms;photosFixed=false;document.getElementById('toggleBtn').innerHTML='Fix photo';showPhoto();restartTimer();}
-document.getElementById('photo').onclick=nextPhoto;
-document.getElementById('photoPicker').onchange=function(e){
- var files=e.target.files;if(!files||!files.length)return;
- photos=[];
- for(var i=0;i<files.length;i++)photos.push(URL.createObjectURL(files[i]));
- photoIndex=0;showPhoto();restartTimer();
-};
+function stepPhoto(by){
+ var n=photoIndex;
+ if(photos.length<2)return;
+ if(config.photoShuffle&&by>0&&photos.length>2)while(n===photoIndex)n=Math.floor(Math.random()*photos.length);
+ else n=(photoIndex+by+photos.length)%photos.length;
+ photoIndex=n;showPhoto();
+}
+function photoClock(){if(photoTimer)clearInterval(photoTimer);photoTimer=photoPaused?null:setInterval(function(){if(!document.hidden&&!draft)stepPhoto(1);},config.photoSpeed*1000);}
+/* Shrinks a photo to at most 1600 px, which also drops its location data. */
+function shrink(file,done){
+ var reader=new FileReader();
+ reader.onerror=function(){done('');};
+ reader.onload=function(){
+  var img=new Image();
+  img.onerror=function(){done('');};
+  img.onload=function(){
+   var k,c,out='';
+   try{
+    k=Math.min(1,1600/Math.max(img.width,img.height));c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',0.85);
+   }catch(e){}
+   done(out.indexOf('data:image/jpeg')===0?out:'');
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+}
+function pickPhotos(files){
+ var list=[],i,at=0,kept=0,bad=0;
+ for(i=0;i<files.length&&i<200;i++)list.push(files[i]);
+ function next(){
+  if(at>=list.length){
+   $('photoStatus').textContent=kept+' photo'+(kept===1?'':'s')+' added.'+(bad?' '+bad+' could not be read or saved.':'')+(photoDb?'':' This browser cannot keep them, so they last until the page closes.');
+   $('photoPicker').value='';return;
+  }
+  $('photoStatus').textContent='Adding photo '+(at+1)+' of '+list.length+'…';
+  shrink(list[at++],function(src){
+   var tx;
+   if(!src){bad++;next();return;}
+   if(!photoDb){photos.push({data:src});kept++;next();return;}
+   try{
+    tx=photoDb.transaction('photos','readwrite');tx.objectStore('photos').add(src);
+    tx.oncomplete=function(){kept++;next();};tx.onabort=function(){bad++;next();};
+   }catch(e){bad++;next();}
+  });
+ }
+ openPhotoDb(next);
+}
+function clearPhotos(done){
+ photos=[];openPhotoDb(function(){
+  var tx;
+  if(!photoDb){done(true);return;}
+  try{tx=photoDb.transaction('photos','readwrite');tx.objectStore('photos').clear();tx.oncomplete=function(){done(true);};tx.onabort=function(){done(false);};}catch(e){done(false);}
+ });
+}
+
+/* ---------- transport ---------- */
+var arrivals=[],arrivalsAt=0,transportError='';
 function transportProvider(){
- if(config.transportCity&&config.transportCity!=='auto')return config.transportCity;
- var place=(config.place||'').toLowerCase();
- if(place.indexOf('singapore')>=0)return 'singapore';
- if(place.indexOf('london')>=0)return 'london';
+ if(config.transportCity!=='auto')return config.transportCity;
  if(config.lat>1.15&&config.lat<1.55&&config.lon>103.55&&config.lon<104.15)return 'singapore';
  if(config.lat>51.25&&config.lat<51.75&&config.lon>-0.65&&config.lon<0.35)return 'london';
  return 'none';
 }
-function updateTransportHelp(){
- var p=transportProvider();
- var help=document.getElementById('transportHelp');
- if(p==='london')help.innerHTML='London mode: search a TfL stop or station, choose it, then load live arrivals.';
- else if(p==='singapore')help.innerHTML='Singapore mode: enter bus stop code and your LTA DataMall AccountKey in Settings, then load bus arrivals.';
- else help.innerHTML='No transport provider for this location yet. Choose London or Singapore manually in Settings if needed.';
- document.getElementById('stopSearch').style.display=p==='london'?'inline-block':'none';
- document.getElementById('stopSelect').style.display=p==='london'?'inline-block':'none';
-}
+function stopCode(){var p=transportProvider();return p==='london'?config.stopId:p==='singapore'?config.sgBusStopCode:'';}
 function searchStops(){
- if(transportProvider()!=='london'){document.getElementById('transportStatus').innerHTML='Stop search is for London TfL mode.';return;}
- var q=document.getElementById('stopSearch').value;if(!q)return;
- document.getElementById('transportStatus').innerHTML='Searching TfL stops…';
- xhrJson('https://api.tfl.gov.uk/StopPoint/Search/'+encodeURIComponent(q),function(data){
-  var sel=document.getElementById('stopSelect');sel.innerHTML='';
-  var matches=data.matches||[];
-  for(var i=0;i<matches.length;i++){
-   var o=document.createElement('option');o.value=matches[i].id;o.text=matches[i].name;sel.appendChild(o);
-  }
-  document.getElementById('transportStatus').innerHTML=matches.length?'Choose a stop, then Load arrivals.':'No stops found.';
- },function(){document.getElementById('transportStatus').innerHTML='TfL search failed. Check internet.';});
+ var q=trim($('stopSearch').value);if(q.length<2)return;
+ $('stopStatus').textContent='Searching TfL stops…';empty($('stopChoices'));
+ /* Hubs are left out because TfL returns no arrivals for them. */
+ xhrJson('https://api.tfl.gov.uk/StopPoint/Search/'+encodeURIComponent(q)+'?includeHubs=false&maxResults=12',function(data){
+  var m=(data&&data.matches)||[],list=[],i;
+  for(i=0;i<m.length;i++)if(m[i]&&match(m[i].id,/^[A-Za-z0-9]{1,30}$/,''))list.push({id:m[i].id,label:m[i].name+' · '+(m[i].modes||[]).join(', ').replace(/-/g,' ')+(m[i].towards?' · towards '+m[i].towards:'')});
+  $('stopStatus').textContent=list.length?'Choose a stop.':'No stops found.';
+  choices('stopChoices',list,function(s){config.stopId=s.id;config.stopName=s.label.substring(0,120);write(KEY,config);$('stopStatus').textContent='';arrivals=[];arrivalsAt=0;transportError='';empty($('arrivals'));loadTransport();});
+ },function(s){$('stopStatus').textContent=why(s,'TfL');});
+}
+/* Rows keep the time a vehicle is due, so the minutes count down between updates. */
+function showArrivals(){
+ var list=$('arrivals'),now=Date.now(),i,m,li,old=now-arrivalsAt>300000,shown=0,t;
+ if(!config.transport||!stopCode())return;
+ empty(list);
+ for(i=0;i<arrivals.length&&shown<12&&!old;i++){
+  if(arrivals[i].due<now-30000)continue;
+  m=Math.max(0,Math.floor((arrivals[i].due-now)/60000));shown++;
+  li=add(list,'li');add(li,'span','mins',m===0?'due':m+' min');addText(li,arrivals[i].text);
+ }
+ if(arrivalsAt&&!old&&!shown)add(list,'li','','No arrivals listed right now');
+ if(transportError)setText('transportStatus',transportError+(arrivalsAt?' Last update '+ago(arrivalsAt)+'.':' It will try again.'));
+ else if(arrivalsAt){t=deviceParts(new Date(arrivalsAt));setText('transportStatus','Updated '+clockText(t.h,t.mi)+(transportProvider()==='singapore'?' · ArriveLah, from LTA data':' · Powered by TfL Open Data'));}
 }
 function loadTransport(){
- if(!config.transport){showSetup();return;}
- document.getElementById('transport').className='transport';
- updateTransportHelp();
- if(transportProvider()==='singapore'){loadSingaporeTransport();return;}
- if(transportProvider()!=='london'){
-  document.getElementById('transportStatus').innerHTML='No transport provider for this location yet.';
-  document.getElementById('transport').scrollIntoView();return;
- }
- var sel=document.getElementById('stopSelect');
- var stopId=sel.value||config.stopId;
- var stopName=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:config.stopName;
- if(!stopId){document.getElementById('transportStatus').innerHTML='Search and choose a stop first.';document.getElementById('transport').scrollIntoView();return;}
- config.stopId=stopId;config.stopName=stopName;saveConfig();
- document.getElementById('stopName').innerHTML=esc(stopName||'Arrivals');
- document.getElementById('transportStatus').innerHTML='Loading live TfL arrivals…';
- xhrJson('https://api.tfl.gov.uk/StopPoint/'+encodeURIComponent(stopId)+'/Arrivals',function(items){
-  items.sort(function(a,b){return a.timeToStation-b.timeToStation;});
-  var html='';
-  for(var i=0;i<items.length&&i<12;i++){
-   var a=items[i],m=Math.max(0,Math.round(a.timeToStation/60));
-   html+='<li>'+esc(a.lineName||a.lineId)+' to '+esc(a.destinationName||a.towards)+'<span class="mins">'+(m===0?'due':m+' min')+'</span></li>';
-  }
-  document.getElementById('arrivals').innerHTML=html||'<li>No live times returned</li>';
-  var now=new Date();
-  document.getElementById('transportStatus').innerHTML='Updated '+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
- },function(){document.getElementById('transportStatus').innerHTML='Transport failed. Check internet or stop choice.';});
- document.getElementById('transport').scrollIntoView();
+ var p=transportProvider(),id=stopCode(),name=p==='london'?'TfL':'The bus service';
+ if(!config.transport||!saved)return;
+ setText('stopName',!id?'Transport':p==='london'?config.stopName:'Bus stop '+id);
+ if(!id){setText('transportStatus',p==='london'?'Search for a stop below.':p==='singapore'?'Add a 5 digit bus stop code in Settings.':'There is no arrivals service for this place yet. London and Singapore are covered.');return;}
+ if(!arrivalsAt&&!transportError)setText('transportStatus','Loading arrivals…');
+ xhrJson(p==='london'?'https://api.tfl.gov.uk/StopPoint/'+id+'/Arrivals':'https://arrivelah2.busrouter.sg/?id='+id,function(data){
+  if(id!==stopCode())return;
+  var rows=p==='london'?londonRows(data):singaporeRows(data);
+  if(!rows){transportError=why(-1,name);showArrivals();return;}
+  rows.sort(function(a,b){return a.due-b.due;});arrivals=rows;arrivalsAt=Date.now();transportError='';showArrivals();
+ },function(s){if(id!==stopCode())return;transportError=why(s,name);showArrivals();});
 }
-function loadSingaporeTransport(){
- document.getElementById('stopName').innerHTML='Singapore bus stop '+esc(config.sgBusStopCode||'');
- if(!config.sgBusStopCode||!config.ltaKey){
-  document.getElementById('transportStatus').innerHTML='Add Singapore bus stop code and LTA DataMall AccountKey in Settings.';
-  document.getElementById('transport').scrollIntoView();return;
+function londonRows(data){
+ var rows=[],i,a,p;
+ if(!data||typeof data.length!=='number')return null;
+ for(i=0;i<data.length;i++){
+  a=data[i];if(!a||typeof a.timeToStation!=='number')continue;
+  p=a.platformName&&a.platformName!=='null'?String(a.platformName):'';
+  rows.push({due:Date.now()+a.timeToStation*1000,text:(a.lineName||a.lineId||'')+' to '+String(a.destinationName||a.towards||'see front of train').replace(/ (Underground|Rail|DLR) Station$/,'')+(p?' · '+(p.length<3?(a.modeName==='bus'?'stop ':'platform '):'')+p:'')});
  }
- document.getElementById('transportStatus').innerHTML='Loading Singapore bus arrivals…';
- var url='https://datamall2.mytransport.sg/ltaodataservice/v3/BusArrival?BusStopCode='+encodeURIComponent(config.sgBusStopCode);
- if(config.sgServiceNo)url+='&ServiceNo='+encodeURIComponent(config.sgServiceNo);
- var xhr=new XMLHttpRequest();xhr.open('GET',url,true);
- xhr.setRequestHeader('AccountKey',config.ltaKey);
- xhr.setRequestHeader('accept','application/json');
- xhr.onreadystatechange=function(){
-  if(xhr.readyState!==4)return;
-  if(xhr.status<200||xhr.status>=300){
-   document.getElementById('transportStatus').innerHTML='Singapore transport failed. Check AccountKey, stop code, internet, or browser CORS limits.';
-   return;
-  }
-  try{
-   var data=JSON.parse(xhr.responseText);
-   var services=data.Services||[];var html='';var now=new Date();
-   for(var i=0;i<services.length;i++){
-    var svc=services[i];
-    var slots=['NextBus','NextBus2','NextBus3'];
-    for(var j=0;j<slots.length;j++){
-     var b=svc[slots[j]];
-     if(b&&b.EstimatedArrival){
-      var m=Math.max(0,Math.round((new Date(b.EstimatedArrival)-now)/60000));
-      html+='<li>Bus '+esc(svc.ServiceNo)+' · '+esc(b.Load||'')+'<span class="mins">'+(m===0?'due':m+' min')+'</span></li>';
-     }
-    }
-   }
-   document.getElementById('arrivals').innerHTML=html||'<li>No buses in service returned</li>';
-   document.getElementById('transportStatus').innerHTML='Updated '+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
-  }catch(e){document.getElementById('transportStatus').innerHTML='Could not read Singapore bus response.';}
- };
- xhr.onerror=function(){document.getElementById('transportStatus').innerHTML='Singapore transport failed. Browser may block LTA CORS; a small proxy may be needed.';};
- xhr.send();
- document.getElementById('transport').scrollIntoView();
+ return rows;
 }
-applyConfig();updateTransportHelp();render();showPhoto();restartTimer();loadWeather();loadPrayer();
-setInterval(render,1000);
-setInterval(loadWeather,30*60*1000);
-if(!saved)showSetup();
+function singaporeRows(data){
+ var rows=[],want=config.sgServiceNo.toUpperCase().split(/[\s,]+/).filter(Boolean),loads={SEA:'seats',SDA:'standing',LSD:'nearly full'},slots=['next','next2','next3'],i,j,s,b,due;
+ if(!data||!data.services||typeof data.services.length!=='number')return null;
+ for(i=0;i<data.services.length;i++){
+  s=data.services[i];if(!s||(want.length&&want.indexOf(String(s.no).toUpperCase())<0))continue;
+  for(j=0;j<3;j++){b=s[slots[j]];due=b&&b.time?new Date(String(b.time)).getTime():NaN;if(!isNaN(due))rows.push({due:due,text:'Bus '+s.no+(loads[b.load]?' · '+loads[b.load]:'')});}
+ }
+ return rows;
+}
+
+/* ---------- screen ---------- */
+var wakeLock=null,awakeTimer=null;
+function keepAwake(){
+ if(!config.awake){if(wakeLock){try{wakeLock.release();}catch(e){}wakeLock=null;}return;}
+ if(!navigator.wakeLock||document.hidden||wakeLock)return;
+ try{navigator.wakeLock.request('screen').then(function(l){wakeLock=l;l.addEventListener('release',function(){wakeLock=null;});},function(){});}catch(e){}
+}
+function fullScreen(){
+ var el=document.documentElement,f,r;
+ if(document.fullscreenElement||document.webkitFullscreenElement){f=document.exitFullscreen||document.webkitExitFullscreen;if(f)f.call(document);return;}
+ f=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(!f){setText('fullBtn','Full screen not available');return;}
+ try{r=f.call(el);if(r&&r['catch'])r['catch'](function(){});}catch(e){}
+}
+function wakeControls(){flag('awake',true);if(awakeTimer)clearTimeout(awakeTimer);awakeTimer=setTimeout(function(){flag('awake',false);},15000);}
+
+/* ---------- copy and delete ---------- */
+function importSettings(){
+ var raw=null;
+ try{raw=JSON.parse($('settingsText').value);}catch(e){}
+ if(!raw||typeof raw!=='object'||typeof raw.lat!=='number'){$('dataStatus').textContent='That is not settings text from this display. Nothing was changed.';return;}
+ draft=cleanConfig(raw);fillSetup();$('dataStatus').textContent='Loaded. Check the settings, then press Save.';
+}
+var wipeArmed=false;
+function wipe(){
+ if(!wipeArmed){wipeArmed=true;$('wipeBtn').textContent='Tap again to delete settings and photos';setTimeout(function(){wipeArmed=false;$('wipeBtn').textContent='Delete everything on this device';},6000);return;}
+ clearPhotos(function(ok){
+  try{localStorage.removeItem(KEY);localStorage.removeItem(WKEY);localStorage.removeItem(PKEY);}catch(e){ok=false;}
+  saved=null;config=cleanConfig(null);showSetup();$('dataStatus').textContent=$('saveStatus').textContent=ok?'Deleted.':'Some data could not be deleted. Clear this site in the browser settings.';
+ });
+}
+
+/* ---------- start ---------- */
+function on(id,fn,type){$(id)[type||'onclick']=fn;}
+buildSetup();
+on('findBtn',findPlace);on('geoBtn',useDeviceLocation);
+on('placeInput',function(e){if(e.keyCode===13)findPlace();},'onkeydown');
+on('findSecondBtn',function(){
+ var q=trim($('secondCity').value);if(q.length<2)return;
+ geocode(q,'secondChoices','secondStatus',function(p){draft.secondZone=p.zone||'';$('secondCity').value=p.city.substring(0,60);$('secondStatus').textContent='Time zone: '+(p.zone||'unknown');});
+});
+on('secondCity',function(){draft.secondZone='';$('secondStatus').textContent='';},'oninput');
+on('optPrayer',showSections,'onchange');on('optTransport',showSections,'onchange');
+on('awake',function(){$('awakeStatus').textContent=$('awake').checked&&!navigator.wakeLock?'This browser cannot do this. Use the Android display settings instead.':'';},'onchange');
+on('photoPicker',function(e){if(e.target.files&&e.target.files.length)pickPhotos(e.target.files);},'onchange');
+on('clearPhotosBtn',function(){clearPhotos(function(ok){$('photoStatus').textContent=ok?'Picked photos removed.':'Photos could not be removed.';});});
+on('colourPreset',function(){choosePreset($('colourPreset').value);},'onchange');
+on('colourBg',customColours,'onchange');on('colourCard',customColours,'onchange');on('colourText',customColours,'onchange');on('colourAccent',customColours,'onchange');
+on('resetColoursBtn',function(){choosePreset('default');});
+on('exportBtn',function(){readSetup();$('settingsText').value=JSON.stringify(cleanConfig(draft));$('settingsText').select();$('dataStatus').textContent='Copy this text to the other device.';});
+on('importBtn',importSettings);on('wipeBtn',wipe);on('saveBtn',saveSetup);on('cancelBtn',closeSetup);
+on('settingsBtn',showSetup);on('fullBtn',fullScreen);
+on('refreshBtn',function(){loadWeather();loadPrayer();loadTransport();});
+on('stopBtn',searchStops);on('stopSearch',function(e){if(e.keyCode===13)searchStops();},'onkeydown');
+on('prevBtn',function(){stepPhoto(-1);photoClock();});on('nextBtn',function(){stepPhoto(1);photoClock();});on('photo',function(){if(!config.kiosk){stepPhoto(1);photoClock();}});
+on('toggleBtn',function(){photoPaused=!photoPaused;setText('toggleBtn',photoPaused?'Resume':'Pause');showPhoto();photoClock();});
+document.addEventListener('click',wakeControls,false);document.addEventListener('keydown',wakeControls,false);
+/* Each service is asked again only when it is due. */
+function check(){
+ var now=Date.now(),w;if(!saved||draft||document.hidden)return;
+ w=weather();
+ if(config.weather&&now-lastWeatherTry>Math.max(weatherWait,300000)&&(!w||weatherError||now-w.at>1800000||!lastWeatherTry))loadWeather();
+ if(config.prayer&&now-lastPrayerTry>900000)loadPrayer();
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;keepAwake();lastMinute='';render();check();if(!draft)loadTransport();},false);
+window.addEventListener('resize',layout,false);
+window.addEventListener('online',function(){lastPrayerTry=0;lastWeatherTry=0;weatherWait=0;check();},false);
+if(saved)closeSetup();else{layout();showSetup();}
+setInterval(render,1000);setInterval(check,60000);setInterval(showArrivals,15000);
+setInterval(function(){if(!document.hidden&&!draft)loadTransport();},60000);
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js')['catch'](function(){});
 </script>
 </body>
 </html>
