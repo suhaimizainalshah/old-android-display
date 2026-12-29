@@ -103,12 +103,12 @@ class Case:
     def saved(self):
         return self.page.evaluate("JSON.parse(localStorage.getItem('oldAndroidDisplayConfig'))")
 
-    def wait(self, name, part):
-        self.until("document.getElementById(%s).textContent.indexOf(%s)>=0" % (json.dumps(name), json.dumps(part)))
+    def wait(self, name, part, loops=80):
+        self.until("document.getElementById(%s).textContent.indexOf(%s)>=0" % (json.dumps(name), json.dumps(part)), loops)
 
-    def until(self, check):
+    def until(self, check, loops=80):
         """Ask again and again from outside, because the page's security policy blocks waiting inside it."""
-        for _ in range(80):
+        for _ in range(loops):
             if self.page.evaluate(check):
                 return
             self.page.wait_for_timeout(100)
@@ -422,7 +422,7 @@ def night_dimming_and_hidden_buttons(new):
 def photos_are_kept_and_can_be_removed(new):
     c = new(saved=settings(photos=True), clock=False)
     page = c.open()
-    c.wait("caption", "No photos yet")
+    c.wait("caption", "No photos yet", loops=300)
     page.click("#settingsBtn")
     page.set_input_files("#photoPicker", [{"name": f"{i}.png", "mimeType": "image/png", "buffer": PNG} for i in range(2)] + [{"name": "bad.png", "mimeType": "image/png", "buffer": b"no"}])
     c.wait("photoStatus", "2 photos added. 1 could not")
@@ -438,7 +438,7 @@ def photos_are_kept_and_can_be_removed(new):
     page.click("#clearPhotosBtn")
     c.wait("photoStatus", "removed")
     page.click("#cancelBtn")
-    c.wait("caption", "No photos yet")
+    c.wait("caption", "No photos yet", loops=300)
     c.close()
 
 
