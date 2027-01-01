@@ -14,6 +14,7 @@ No account. No tracking. Settings stay on the device.
 - Optional second-city clock that follows daylight saving
 - Optional household note and countdown to an event
 - Optional transport arrivals: London TfL or Singapore buses, auto-detected from location with manual override
+- Optional Santander Cycles docking stations in London, nearest three with bikes and spaces. Off by default, and turning it off removes the panel completely
 - Optional night darkening, larger text, hidden buttons and keep-awake
 
 PDF reader is deliberately not included. This is a display, not a document app.
@@ -27,7 +28,7 @@ Open `index.html` in the device browser. On first run, setup asks for:
 3. Photos on/off
 4. Prayer times on/off
 5. Dua on/off
-6. Transport on/off
+6. Transport and Santander Cycles on/off
 7. Optional second city clock
 
 Nothing is sent to any outside service until you press **Save** or search for a place. Later changes also apply only when you press **Save**.
@@ -80,6 +81,14 @@ Singapore note: LTA's own service refuses requests made from a web page, so the 
 
 Other cities need their own open transport API. The module is intentionally honest about that rather than pretending global coverage.
 
+## Santander Cycles
+
+Santander Cycles is optional and off by default. Turn it on in Settings to show the nearest three London docking stations, with bikes, standard and e-bike split where TfL provides it, empty spaces, distance and walking estimate. Turn it off in Settings and the panel is removed from the dashboard layout, its space is reclaimed, and TfL is not contacted for cycle hire.
+
+By default it uses the display place, rounded to about 1 km. Settings can instead hold separate rounded coordinates, or up to five docking station IDs such as `BikePoints_95` if you already know your docks. Do not enter an exact home address. The public template contains no personal location.
+
+TfL has no nearest-dock filter, so the first load asks for the full BikePoint list once, works out the nearest three, then refreshes only those three every five minutes. Last known counts are cached and labelled when offline. No API key is needed.
+
 ## Old-device notes
 
 Built with plain HTML, CSS and older-style JavaScript for weak browsers such as Amazon Silk on old Fire tablets.
@@ -99,7 +108,7 @@ Tips:
 - No personal template data.
 - Location is rounded to about 1 km. Only the first half of a UK postcode is saved.
 - Location, settings and picked photos stay in the browser.
-- Weather, prayer and transport requests go directly from the device to those services. They can see the device's internet address and the rounded location or stop.
+- Weather, prayer, transport and Santander Cycles requests go directly from the device to those services. They can see the device's internet address and the rounded location or stop.
 - A security policy in the page lets it contact only the services listed in Settings.
 - Browser storage is shared by every page on the same web address. If you host this next to other pages, those pages could read it.
 - **Delete everything on this device** removes settings, saved data and photos.

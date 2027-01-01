@@ -55,6 +55,12 @@ def month(year, number, fajr="06:02", zone="Europe/London"):
     return {"data": [{"timings": {k: v + " (GMT)" for k, v in times.items()}, "meta": {"timezone": zone}} for _ in range(days)]}
 
 
+def bike(id, name, lat, lon, bikes, standard, ebikes, empty):
+    props = [{"key": k, "value": str(v)} for k, v in
+             (("NbBikes", bikes), ("NbStandardBikes", standard), ("NbEBikes", ebikes), ("NbEmptyDocks", empty))]
+    return {"id": id, "commonName": name, "lat": lat, "lon": lon, "additionalProperties": props}
+
+
 def settings(**changes):
     base = {"place": "London, United Kingdom", "lat": 51.51, "lon": -0.13, "zone": "Europe/London", "photos": False}
     base.update(changes)
@@ -389,6 +395,79 @@ def singapore_buses_need_no_key(new):
 
 
 @test
+def santander_off_removes_panel_and_never_fetches(new):
+    c = new(saved=settings(weather=False, santander=False))
+    page = c.open()
+    assert not page.is_visible("#santander")
+    assert not any("BikePoint" in url for url in c.asked), c.asked
+    page.click("#settingsBtn")
+    page.check("#optSantander")
+    assert page.is_visible("#santanderSetup")
+    c.answers = {"api.tfl.gov.uk/BikePoint": [bike("BikePoints_1", "Near Dock", 51.511, -0.131, 4, 3, 1, 6)]}
+    page.click("#saveBtn")
+    c.wait("bikes", "Near Dock")
+    assert page.is_visible("#santander") and c.saved()["santander"] is True
+    page.click("#settingsBtn")
+    page.uncheck("#optSantander")
+    page.click("#saveBtn")
+    assert not page.is_visible("#santander") and c.saved()["santander"] is False
+    asked = len(c.asked)
+    c.tick(600)
+    assert len(c.asked) == asked, "fetched Santander while removed"
+    c.close()
+
+
+@test
+def santander_nearest_three_sorted_with_counts(new):
+    c = new(saved=settings(weather=False, santander=True))
+    c.answers = {"api.tfl.gov.uk/BikePoint": [
+        bike("BikePoints_3", "Far Dock", 51.53, -0.15, 9, 9, 0, 2),
+        bike("BikePoints_1", "Near " + BAD, 51.511, -0.131, 4, 3, 1, 6),
+        bike("BikePoints_2", "Middle Dock", 51.515, -0.135, 1, 0, 1, 1),
+        bike("BikePoints_4", "Fourth Dock", 51.54, -0.16, 7, 7, 0, 7),
+        {"id": "../bad", "commonName": "Bad", "lat": 51.51, "lon": -0.13, "additionalProperties": []},
+    ]}
+    page = c.open()
+    c.wait("bikes", "Middle Dock")
+    rows = page.locator("#bikes .bike").all_inner_texts()
+    assert len(rows) == 3 and "Near" in rows[0] and "Middle Dock" in rows[1] and "Far Dock" in rows[2], rows
+    assert "4 bikes" in rows[0] and "6 spaces" in rows[0] and "3 standard" in rows[0] and "1 e-bike" in rows[0], rows
+    assert "1 bike" in rows[1] and "1 space" in rows[1] and "min walk" in rows[0], rows
+    assert "TfL Open Data" in c.text("santanderStatus")
+    c.close()
+
+
+@test
+def santander_station_ids_refresh_and_offline_cache(new):
+    c = new(saved=settings(weather=False, santander=True, santanderIds=["BikePoints_9", "BikePoints_8"]))
+    c.answers = {
+        "BikePoint/BikePoints_9": bike("BikePoints_9", "Chosen Far", 51.52, -0.14, 2, 2, 0, 5),
+        "BikePoint/BikePoints_8": bike("BikePoints_8", "Chosen Near", 51.511, -0.131, 8, 5, 3, 4),
+    }
+    page = c.open()
+    c.wait("bikes", "Chosen Near")
+    assert not any(url.endswith("/BikePoint") for url in c.asked), c.asked
+    c.answers = {}
+    page.reload()
+    c.wait("bikes", "Chosen Near")
+    assert "8 bikes" in c.text("bikes")
+    c.close()
+
+
+@test
+def santander_coordinates_are_rounded_and_validated(new):
+    c = new(saved=settings(weather=False, santander=True, santanderLat=51.520841, santanderLon=-0.09734,
+                           santanderIds=["BikePoints_95", "../bad", "x" * 60]))
+    c.answers = {"BikePoint/BikePoints_95": bike("BikePoints_95", "Example Dock", 51.520841, -0.09734, 7, 3, 4, 6)}
+    page = c.open()
+    c.wait("bikes", "Example Dock")
+    page.click("#settingsBtn")
+    assert page.input_value("#santanderLat") == "51.52" and page.input_value("#santanderLon") == "-0.1"
+    assert page.input_value("#santanderIds") == "BikePoints_95"
+    c.close()
+
+
+@test
 def colours_preview_but_cancel_puts_them_back(new):
     c = new(saved=settings())
     page = c.open()
@@ -482,17 +561,19 @@ def opens_without_internet_after_one_visit(new):
 
 @test
 def every_screen_size_fits(new):
-    everything = dict(prayer=True, dua=True, transport=True, note="Bins out on Tuesday", countName="Flight home", countDate="2027-01-04", secondCity="Singapore", secondZone="Asia/Singapore", stopId="940GZZLUBBN", stopName="Barbican Underground Station · tube", photos=True)
+    everything = dict(prayer=True, dua=True, transport=True, santander=True, note="Bins out on Tuesday", countName="Flight home", countDate="2027-01-04", secondCity="Singapore", secondZone="Asia/Singapore", stopId="940GZZLUBBN", stopName="Barbican Underground Station · tube", photos=True)
     presets = {"dark": {}, "light": {"preset": "light", "bg": "#f7f3e8", "card": "#ffffff", "text": "#17202a", "muted": "#46525c", "accent": "#8a5a00", "panel2": "#e7dfcf"}}
     for name, size in {"tablet": (1024, 600), "portrait": (600, 1024), "phone": (320, 533)}.items():
         for colour, values in presets.items():
             for hour12, scale in (("24", 100), ("12", 150)):
                 c = new(saved=settings(colours=values, hour12=hour12, textSize=scale, **everything), size=size)
                 c.answers = {"api.open-meteo.com": forecast(), "aladhan": lambda u: month(2026, 12) if "2026/12" in u else month(2027, 1),
-                             "940GZZLUBBN/Arrivals": [{"lineName": "Hammersmith & City", "destinationName": "Hammersmith Underground Station", "platformName": "Westbound - Platform 1", "timeToStation": 330}]}
+                             "940GZZLUBBN/Arrivals": [{"lineName": "Hammersmith & City", "destinationName": "Hammersmith Underground Station", "platformName": "Westbound - Platform 1", "timeToStation": 330}],
+                             "api.tfl.gov.uk/BikePoint": [bike("BikePoints_1", "A very long docking station name near the station", 51.511, -0.131, 4, 3, 1, 6), bike("BikePoints_2", "Middle Dock", 51.515, -0.135, 1, 0, 1, 1), bike("BikePoints_3", "Far Dock", 51.53, -0.15, 9, 9, 0, 2)]}
                 page = c.open()
                 c.wait("arrivals", "Hammersmith")
                 c.wait("weather", "7°C")
+                c.wait("bikes", "Middle Dock")
                 label = f"{name}-{colour}-{hour12}-{scale}"
                 wide = page.evaluate("document.documentElement.scrollWidth-window.innerWidth")
                 assert wide <= 0, (label, wide, page.evaluate("[].filter.call(document.querySelectorAll('.wrap *'),e=>e.getBoundingClientRect().right>innerWidth||e.scrollWidth>e.clientWidth+1).map(e=>e.tagName+e.id+'.'+e.className+' '+e.getBoundingClientRect().right+' '+e.scrollWidth+'/'+e.clientWidth)"))

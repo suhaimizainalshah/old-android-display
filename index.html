@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The script only runs if its fingerprint here is right. See tests/csp_hash.py. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'sha256-9TzL3LemOnhSI9pr/H6RggS5y3GkHWT7kC9ENUnkvtE='; style-src 'unsafe-inline'; img-src 'self' data: file:; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://api.postcodes.io https://api.aladhan.com https://api.tfl.gov.uk https://arrivelah2.busrouter.sg; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'sha256-3h8j1KdbQBWJEuk4L8yFK/qtHvsYH6it2o3eyaIekKQ='; style-src 'unsafe-inline'; img-src 'self' data: file:; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://api.postcodes.io https://api.aladhan.com https://api.tfl.gov.uk https://arrivelah2.busrouter.sg; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101820">
@@ -23,7 +23,7 @@ body{margin:0;background:#101820;background:var(--bg,#101820);color:#f4f1e8;colo
 .day{text-align:center;font-size:15px;line-height:1.35}.day b{display:block;font-size:18px}
 .name{font-size:16px;color:#c9d4dc;color:var(--muted,#c9d4dc)}.time{font-size:26px;font-weight:bold;white-space:nowrap}.h12 .time{font-size:20px}
 .photoBox{background:#1b2833;background:var(--card,#1b2833);border-radius:16px;padding:8px;text-align:center}
-.photoBox img{max-width:100%;height:330px;object-fit:cover;border-radius:12px}.photoBox.whole img{width:100%;object-fit:contain}.caption{font-size:14px;color:#c9d4dc;color:var(--muted,#c9d4dc);margin:6px 0}
+.photoBox img{width:100%;max-width:100%;height:330px;object-fit:cover;border-radius:12px}.photoBox.whole img{object-fit:contain}.photoCtl button{padding:8px 12px;min-width:44px;font-size:17px;line-height:1}.caption{font-size:14px;color:#c9d4dc;color:var(--muted,#c9d4dc);margin:6px 0}
 button{display:inline-block;background:#f2c14e;background:var(--accent,#f2c14e);color:#101820;color:var(--bg,#101820);border:0;border-radius:10px;padding:12px 14px;margin:5px 4px 0 0;font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer}
 button.secondary{background:#2b3b49;background:var(--panel2,#2b3b49);color:#f4f1e8;color:var(--text,#f4f1e8)}
 button:focus,input:focus,select:focus,textarea:focus,a:focus{outline:3px solid #f2c14e;outline:3px solid var(--accent,#f2c14e);outline-offset:2px}
@@ -34,6 +34,9 @@ label{display:block;margin:12px 0;font-size:16px}h1{font-size:27px;margin:4px 0}
 .colourGrid{display:table;width:100%}.colourGrid label{display:table-cell;width:20%;padding-right:8px;vertical-align:top;font-size:14px}.colourGrid input{width:90%;height:42px;padding:2px 8px}
 .contrastWarn{border:2px solid #f2c14e;border:2px solid var(--accent,#f2c14e);border-radius:10px;padding:9px;margin:8px 0;font-size:15px;line-height:1.4}.hidden{display:none !important}.small{font-size:14px;color:#c9d4dc;color:var(--muted,#c9d4dc);line-height:1.4}a{color:inherit}
 .transport h2{border:0;padding:0;margin:0 0 4px}
+.santander h2{border:0;padding:0;margin:0 0 4px}.bikes{display:table;width:100%;table-layout:fixed;border-spacing:5px}.bike{display:table-cell;background:#1b2833;background:var(--card,#1b2833);border-radius:12px;padding:9px;vertical-align:top}.bike b{display:block;font-size:17px;line-height:1.25}.bike .counts{font-size:20px;font-weight:bold;color:#f2c14e;color:var(--accent,#f2c14e);margin:3px 0}.bike small{display:block}
+.stack .bikes,.stack .bike{display:block;width:auto}.stack .bike{margin:6px 0}.phone .bike b{font-size:16px}
+@media (orientation:landscape){.wrap{padding:10px}.card{margin-top:7px}.photoBox{padding:6px}.photoBox img{height:calc(100vh - 118px);max-height:560px;object-fit:contain}.caption{margin:4px 0}.photoCtl button{margin-top:2px}}
 .transport ul{list-style:none;padding:0;margin:0}.transport li{font-size:18px;padding:7px 0;border-top:1px solid #2b3b49;border-top:1px solid var(--panel2,#2b3b49);overflow:hidden}.mins{float:right;padding-left:10px;color:#f2c14e;color:var(--accent,#f2c14e);font-weight:bold}
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;display:none;z-index:9}
 .kiosk .ctl{display:none}.kiosk.awake .ctl{display:block}
@@ -61,6 +64,7 @@ label{display:block;margin:12px 0;font-size:16px}h1{font-size:27px;margin:4px 0}
 <label><input type="checkbox" id="optPrayer">Prayer times and Hijri date</label>
 <label><input type="checkbox" id="optDua">Daily dua / supplication</label>
 <label><input type="checkbox" id="optTransport">Transport arrivals</label>
+<label><input type="checkbox" id="optSantander">Santander Cycles docking stations, London</label>
 <label>Note for the household, optional<br><input id="note" maxlength="200" placeholder="e.g. Bins out on Tuesday"></label>
 <label>Count down to, optional<br><input id="countName" maxlength="60" placeholder="e.g. Flight home"></label>
 <label>Date of that event<br><input id="countDate" type="date" placeholder="YYYY-MM-DD"></label>
@@ -88,6 +92,14 @@ label{display:block;margin:12px 0;font-size:16px}h1{font-size:27px;margin:4px 0}
 <label>Singapore bus stop code<br><input id="sgBusStopCode" maxlength="7" inputmode="numeric" placeholder="5 digits, e.g. 83139"></label>
 <label>Singapore bus numbers, optional<br><input id="sgServiceNo" maxlength="40" placeholder="e.g. 15, 31"></label>
 <p class="small">Singapore times come from ArriveLah, an independent service that passes on Land Transport Authority data. No key is needed. London stops are chosen on the main screen.</p>
+</div>
+<div id="santanderSetup">
+<h2>Santander Cycles</h2>
+<p class="small">Optional London cycle hire docks. Turn the Santander Cycles tick box above off to remove this panel from the dashboard completely. Nothing is fetched while it is off.</p>
+<label>Latitude, optional. Blank uses the display place above<br><input id="santanderLat" maxlength="12" inputmode="decimal" placeholder="e.g. 51.51"></label>
+<label>Longitude, optional. Blank uses the display place above<br><input id="santanderLon" maxlength="12" inputmode="decimal" placeholder="e.g. -0.13"></label>
+<label>Docking station IDs, optional. Blank finds the nearest three<br><input id="santanderIds" maxlength="120" placeholder="e.g. BikePoints_95, BikePoints_246"></label>
+<p class="small">Coordinates are rounded to about 1 km before saving. Do not enter an exact home address. Counts come from TfL Open Data, with no key needed.</p>
 </div>
 <h2>Photos</h2>
 <p class="small">Photos you pick are made smaller and kept on this device only.</p>
@@ -128,7 +140,7 @@ label{display:block;margin:12px 0;font-size:16px}h1{font-size:27px;margin:4px 0}
 <h2>Finish</h2>
 <div id="saveStatus" class="small" aria-live="polite"></div>
 <div><button id="saveBtn">Save and start</button><button class="secondary" id="cancelBtn">Cancel</button></div>
-<p class="small">Weather by <a href="https://open-meteo.com/">Open-Meteo</a>. UK postcodes by <a href="https://postcodes.io/">postcodes.io</a>. Prayer times by <a href="https://aladhan.com/">AlAdhan</a>. London arrivals powered by <a href="https://tfl.gov.uk/info-for/open-data-users/">TfL Open Data</a>. Singapore buses by <a href="https://github.com/cheeaun/arrivelah">ArriveLah</a>.</p>
+<p class="small">Weather by <a href="https://open-meteo.com/">Open-Meteo</a>. UK postcodes by <a href="https://postcodes.io/">postcodes.io</a>. Prayer times by <a href="https://aladhan.com/">AlAdhan</a>. London arrivals powered by <a href="https://tfl.gov.uk/info-for/open-data-users/">TfL Open Data</a>. Singapore buses by <a href="https://github.com/cheeaun/arrivelah">ArriveLah</a>. Santander Cycles counts powered by <a href="https://tfl.gov.uk/info-for/open-data-users/">TfL Open Data</a>.</p>
 </div>
 
 <div id="main">
@@ -169,13 +181,18 @@ label{display:block;margin:12px 0;font-size:16px}h1{font-size:27px;margin:4px 0}
 <div class="photoBox" id="photoBox">
 <img id="photo" class="hidden" alt="Photo from your slideshow">
 <div class="caption" id="caption"></div>
-<div class="ctl">
-<button class="secondary" id="prevBtn">Previous</button>
-<button class="secondary" id="toggleBtn">Pause</button>
-<button class="secondary" id="nextBtn">Next</button>
+<div class="ctl photoCtl">
+<button class="secondary" id="prevBtn" aria-label="Previous photo" title="Previous photo">&#9198;</button>
+<button class="secondary" id="toggleBtn" aria-label="Pause or resume slideshow" title="Pause or resume slideshow">&#10074;&#10074;</button>
+<button class="secondary" id="nextBtn" aria-label="Next photo" title="Next photo">&#9197;</button>
 </div>
 </div>
 </div>
+</div>
+<div class="card santander hidden" id="santander">
+<h2>Santander Cycles near you</h2>
+<div class="bikes" id="bikes"></div>
+<div id="santanderStatus" class="small"></div>
 </div>
 </div>
 </div>
@@ -187,7 +204,7 @@ label{display:block;margin:12px 0;font-size:16px}h1{font-size:27px;margin:4px 0}
    Newer browser features are used only after checking that they exist.
    Text from settings or the internet is only added as text, never as HTML.
    After editing this script run: python3 tests/csp_hash.py --write */
-var KEY='oldAndroidDisplayConfig',WKEY='oldAndroidDisplayWeather',PKEY='oldAndroidDisplayPrayer';
+var KEY='oldAndroidDisplayConfig',WKEY='oldAndroidDisplayWeather',PKEY='oldAndroidDisplayPrayer',BKEY='oldAndroidDisplaySantander';
 var colourPresets={
  default:{preset:'default',bg:'#101820',card:'#1b2833',text:'#f4f1e8',muted:'#c9d4dc',accent:'#f2c14e',panel2:'#2b3b49'},
  light:{preset:'light',bg:'#f7f3e8',card:'#ffffff',text:'#17202a',muted:'#46525c',accent:'#8a5a00',panel2:'#e7dfcf'},
@@ -259,7 +276,12 @@ function cleanConfig(raw){
  c.place=str(r.place,80);c.lat=num(r.lat,-90,90,null);c.lon=num(r.lon,-180,180,null);c.zone=match(r.zone,ZONE,'');
  if(!c.place||c.lat===null||c.lon===null){c.place='London';c.lat=51.51;c.lon=-0.13;c.zone='Europe/London';}
  c.weather=yes('weather',true);c.forecast=yes('forecast',true);c.photos=yes('photos',true);
- c.prayer=yes('prayer',false);c.dua=yes('dua',false);c.transport=yes('transport',false);
+ c.prayer=yes('prayer',false);c.dua=yes('dua',false);c.transport=yes('transport',false);c.santander=yes('santander',false);
+ c.santanderLat=num(r.santanderLat,-90,90,null);c.santanderLon=num(r.santanderLon,-180,180,null);
+ if(c.santanderLat!==null)c.santanderLat=Math.round(c.santanderLat*100)/100;
+ if(c.santanderLon!==null)c.santanderLon=Math.round(c.santanderLon*100)/100;
+ c.santanderIds=[];var rawIds=typeof r.santanderIds==='string'?r.santanderIds.split(/[\s,]+/):(r.santanderIds||[]);
+ for(i=0;i<rawIds.length&&c.santanderIds.length<5;i++)if(match(rawIds[i],/^[A-Za-z0-9_]{1,40}$/,''))c.santanderIds.push(rawIds[i]);
  c.note=str(r.note,200);c.countName=str(r.countName,60);c.countDate=match(r.countDate,/^\d{4}-\d\d-\d\d$/,'');
  c.hour12=oneOf(r.hour12,['24','12'],'24');c.units=oneOf(r.units,['metric','uk','us'],'metric');
  c.secondCity=str(r.secondCity,60);c.secondOffset=num(r.secondOffset,-12,14,null);c.secondZone=match(r.secondZone,ZONE,'');
@@ -280,8 +302,8 @@ var saved=read(KEY),config=cleanConfig(saved),draft=null;
 /* Older versions kept a Singapore API key here. It is no longer needed, so remove it. */
 if(saved&&saved.ltaKey!==undefined)write(KEY,config);
 
-var CHECKS={optWeather:'weather',optForecast:'forecast',optPhotos:'photos',optPrayer:'prayer',optDua:'dua',optTransport:'transport',photoShuffle:'photoShuffle',photoWhole:'photoWhole',kiosk:'kiosk',awake:'awake',shift:'shift',night:'night'};
-var FIELDS=['note','countName','countDate','hour12','units','secondCity','method','school','hijriAdjust','transportCity','sgBusStopCode','sgServiceNo','photoSpeed','textSize','nightFrom','nightTo','nightLevel'];
+var CHECKS={optWeather:'weather',optForecast:'forecast',optPhotos:'photos',optPrayer:'prayer',optDua:'dua',optTransport:'transport',optSantander:'santander',photoShuffle:'photoShuffle',photoWhole:'photoWhole',kiosk:'kiosk',awake:'awake',shift:'shift',night:'night'};
+var FIELDS=['note','countName','countDate','hour12','units','secondCity','method','school','hijriAdjust','transportCity','sgBusStopCode','sgServiceNo','santanderLat','santanderLon','santanderIds','photoSpeed','textSize','nightFrom','nightTo','nightLevel'];
 var NUMBERS=['method','school','hijriAdjust','photoSpeed','textSize','nightLevel'];
 function buildSetup(){
  var i,o,l,n;
@@ -295,10 +317,13 @@ function fillSetup(){
  for(i=0;i<FIELDS.length;i++)$(FIELDS[i]).value=String(draft[FIELDS[i]]);
  for(i=0;i<5;i++)$('tune'+i).value=draft.tune[i];
  $('secondOffset').value=draft.secondOffset===null?'':draft.secondOffset;
+ $('santanderLat').value=draft.santanderLat===null?'':draft.santanderLat;
+ $('santanderLon').value=draft.santanderLon===null?'':draft.santanderLon;
+ $('santanderIds').value=draft.santanderIds.join(', ');
  $('secondStatus').textContent=draft.secondZone?'Time zone: '+draft.secondZone:'';
  fillColourControls();applyColours(draft.colours);showSections();
 }
-function showSections(){show('prayerSetup',$('optPrayer').checked);show('transportSetup',$('optTransport').checked);}
+function showSections(){show('prayerSetup',$('optPrayer').checked);show('transportSetup',$('optTransport').checked);show('santanderSetup',$('optSantander').checked);}
 function showSetup(){
  var ids=['placeStatus','awakeStatus','dataStatus','photoStatus','saveStatus'],i;
  draft=cleanConfig(config);
@@ -330,11 +355,11 @@ function applyConfig(){
  flag('h12',config.hour12==='12');flag('kiosk',config.kiosk);flag('full',!config.photos);
  $('wrap').style.zoom=config.textSize/100;layout();
  $('photoBox').className=config.photoWhole?'photoBox whole':'photoBox';
- show('weather',config.weather);show('transport',config.transport);show('stopTools',p==='london');
+ show('weather',config.weather);show('transport',config.transport);show('stopTools',p==='london');show('santander',config.santander);
  show('noteCard',!!config.note);setText('noteCard',config.note);
- lastMinute='';arrivals=[];arrivalsAt=0;transportError='';weatherError='';prayerError='';weatherWait=0;
+ lastMinute='';arrivals=[];arrivalsAt=0;transportError='';weatherError='';prayerError='';weatherWait=0;santanderError='';
  empty($('arrivals'));empty($('stopChoices'));
- keepAwake();render();startPhotos();loadWeather();loadPrayer();loadTransport();
+ keepAwake();render();startPhotos();loadWeather();loadPrayer();loadTransport();loadSantander();
 }
 function layout(){var w=(window.innerWidth||1024)/((draft?100:config.textSize)/100);flag('stack',w<800);flag('phone',w<520);}
 
@@ -802,6 +827,96 @@ function singaporeRows(data){
  return rows;
 }
 
+
+/* ---------- Santander Cycles ---------- */
+/* Optional and off by default. When off, the panel is removed from the layout and TfL is never asked.
+   TfL has no nearest-dock filter, so the full list is asked once to find the nearest three.
+   After that only those three docks are refreshed, every five minutes. */
+var lastSantanderTry=0,santanderError='';
+function santanderPlace(){return {lat:config.santanderLat===null?config.lat:config.santanderLat,lon:config.santanderLon===null?config.lon:config.santanderLon};}
+function santanderKey(){var p=santanderPlace();return p.lat+','+p.lon+'|'+config.santanderIds.join(',');}
+function santanderCache(){var b=read(BKEY);return b&&b.key===santanderKey()&&typeof b.at==='number'&&b.rows&&b.rows.length?b:null;}
+function bikeDistance(lat,lon){
+ var p=santanderPlace(),r=Math.PI/180,dLat=(lat-p.lat)*r,dLon=(lon-p.lon)*r;
+ var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(p.lat*r)*Math.cos(lat*r)*Math.sin(dLon/2)*Math.sin(dLon/2);
+ return 6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function bikeCount(props,key){
+ var i,v;
+ for(i=0;i<props.length;i++)if(props[i]&&props[i].key===key){v=parseInt(props[i].value,10);return isNaN(v)||v<0?null:v;}
+ return null;
+}
+function bikeRow(data){
+ var props=data&&data.additionalProperties,bikes,empty;
+ if(!data||!match(data.id,/^[A-Za-z0-9_]{1,40}$/,'')||typeof data.lat!=='number'||typeof data.lon!=='number'||!props||typeof props.length!=='number')return null;
+ bikes=bikeCount(props,'NbBikes');empty=bikeCount(props,'NbEmptyDocks');
+ if(bikes===null||empty===null)return null;
+ return {id:data.id,name:str(data.commonName,90)||data.id,lat:data.lat,lon:data.lon,bikes:bikes,
+  standard:bikeCount(props,'NbStandardBikes'),ebikes:bikeCount(props,'NbEBikes'),empty:empty,
+  metres:Math.round(bikeDistance(data.lat,data.lon))};
+}
+function bikeRows(data){
+ var rows=[],i,row;
+ if(!data||typeof data.length!=='number')return null;
+ for(i=0;i<data.length;i++){row=bikeRow(data[i]);if(row)rows.push(row);}
+ rows.sort(function(a,b){return a.metres-b.metres;});
+ return rows.slice(0,3);
+}
+function distanceText(m){
+ var walk=Math.max(1,Math.round(m/80));
+ return (m<1000?m+' m':(m/1000).toFixed(1)+' km')+' · about '+walk+' min walk';
+}
+function showSantander(){
+ var box=$('bikes'),cache,i,r,cell,split;
+ show('santander',config.santander);
+ empty(box);if(!config.santander)return;
+ cache=santanderCache();
+ if(!cache){setText('santanderStatus',santanderError?santanderError+' It will try again.':'Loading Santander Cycles docks…');return;}
+ for(i=0;i<cache.rows.length;i++){
+  r=cache.rows[i];cell=add(box,'div','bike');
+  add(cell,'b','',r.name);
+  add(cell,'div','counts',r.bikes+(r.bikes===1?' bike':' bikes')+' · '+r.empty+(r.empty===1?' space':' spaces'));
+  split=[];
+  if(typeof r.standard==='number')split.push(r.standard+' standard');
+  if(typeof r.ebikes==='number')split.push(r.ebikes+' e-bike'+(r.ebikes===1?'':'s'));
+  add(cell,'small','',(split.length?split.join(' · ')+' · ':'')+distanceText(r.metres));
+ }
+ setText('santanderStatus',(Date.now()-cache.at>900000?'Last known · ':'')+'Updated '+ago(cache.at)+' · Powered by TfL Open Data'+(santanderError?' · '+santanderError:''));
+}
+function saveSantander(rows){
+ if(!rows||!rows.length){santanderError=why(-1,'TfL');showSantander();return;}
+ santanderError='';write(BKEY,{key:santanderKey(),at:Date.now(),rows:rows});showSantander();
+}
+function loadSantander(){
+ var cache,ids,key;
+ show('santander',config.santander);
+ if(!config.santander||!saved)return;
+ lastSantanderTry=Date.now();key=santanderKey();cache=santanderCache();
+ ids=config.santanderIds.length?config.santanderIds:(cache?cache.rows.map(function(r){return r.id;}):[]);
+ showSantander();
+ if(!ids.length){
+  xhrJson('https://api.tfl.gov.uk/BikePoint',function(data){
+   if(key!==santanderKey()||!config.santander)return;
+   saveSantander(bikeRows(data));
+  },function(s){if(key!==santanderKey()||!config.santander)return;santanderError=why(s,'TfL');showSantander();});
+  return;
+ }
+ var rows=[],left=ids.length,failed=0;
+ function one(id){
+  xhrJson('https://api.tfl.gov.uk/BikePoint/'+encodeURIComponent(id),function(data){
+   var row;
+   if(key!==santanderKey()||!config.santander)return;
+   row=bikeRow(data);if(row)rows.push(row);else failed++;
+   if(--left===0){rows.sort(function(a,b){return a.metres-b.metres;});if(rows.length)saveSantander(rows.slice(0,3));else{santanderError=why(-1,'TfL');showSantander();}}
+  },function(s){
+   if(key!==santanderKey()||!config.santander)return;
+   failed++;santanderError=why(s,'TfL');
+   if(--left===0){if(rows.length){rows.sort(function(a,b){return a.metres-b.metres;});saveSantander(rows.slice(0,3));}else showSantander();}
+  });
+ }
+ for(var i=0;i<ids.length;i++)one(ids[i]);
+}
+
 /* ---------- screen ---------- */
 var wakeLock=null,awakeTimer=null;
 function keepAwake(){
@@ -829,7 +944,7 @@ var wipeArmed=false;
 function wipe(){
  if(!wipeArmed){wipeArmed=true;$('wipeBtn').textContent='Tap again to delete settings and photos';setTimeout(function(){wipeArmed=false;$('wipeBtn').textContent='Delete everything on this device';},6000);return;}
  clearPhotos(function(ok){
-  try{localStorage.removeItem(KEY);localStorage.removeItem(WKEY);localStorage.removeItem(PKEY);}catch(e){ok=false;}
+  try{localStorage.removeItem(KEY);localStorage.removeItem(WKEY);localStorage.removeItem(PKEY);localStorage.removeItem(BKEY);}catch(e){ok=false;}
   saved=null;config=cleanConfig(null);showSetup();$('dataStatus').textContent=$('saveStatus').textContent=ok?'Deleted.':'Some data could not be deleted. Clear this site in the browser settings.';
  });
 }
@@ -844,7 +959,7 @@ on('findSecondBtn',function(){
  geocode(q,'secondChoices','secondStatus',function(p){draft.secondZone=p.zone||'';$('secondCity').value=p.city.substring(0,60);$('secondStatus').textContent='Time zone: '+(p.zone||'unknown');});
 });
 on('secondCity',function(){draft.secondZone='';$('secondStatus').textContent='';},'oninput');
-on('optPrayer',showSections,'onchange');on('optTransport',showSections,'onchange');
+on('optPrayer',showSections,'onchange');on('optTransport',showSections,'onchange');on('optSantander',showSections,'onchange');
 on('awake',function(){$('awakeStatus').textContent=$('awake').checked&&!navigator.wakeLock?'This browser cannot do this. Use the Android display settings instead.':'';},'onchange');
 on('photoPicker',function(e){if(e.target.files&&e.target.files.length)pickPhotos(e.target.files);},'onchange');
 on('clearPhotosBtn',function(){clearPhotos(function(ok){$('photoStatus').textContent=ok?'Picked photos removed.':'Photos could not be removed.';});});
@@ -854,10 +969,10 @@ on('resetColoursBtn',function(){choosePreset('default');});
 on('exportBtn',function(){readSetup();$('settingsText').value=JSON.stringify(cleanConfig(draft));$('settingsText').select();$('dataStatus').textContent='Copy this text to the other device.';});
 on('importBtn',importSettings);on('wipeBtn',wipe);on('saveBtn',saveSetup);on('cancelBtn',closeSetup);
 on('settingsBtn',showSetup);on('fullBtn',fullScreen);
-on('refreshBtn',function(){loadWeather();loadPrayer();loadTransport();});
+on('refreshBtn',function(){loadWeather();loadPrayer();loadTransport();loadSantander();});
 on('stopBtn',searchStops);on('stopSearch',function(e){if(e.keyCode===13)searchStops();},'onkeydown');
 on('prevBtn',function(){stepPhoto(-1);photoClock();});on('nextBtn',function(){stepPhoto(1);photoClock();});on('photo',function(){if(!config.kiosk){stepPhoto(1);photoClock();}});
-on('toggleBtn',function(){photoPaused=!photoPaused;setText('toggleBtn',photoPaused?'Resume':'Pause');showPhoto();photoClock();});
+on('toggleBtn',function(){photoPaused=!photoPaused;setText('toggleBtn',photoPaused?'\u25B6':'\u2759\u2759');showPhoto();photoClock();});
 document.addEventListener('click',wakeControls,false);document.addEventListener('keydown',wakeControls,false);
 /* Each service is asked again only when it is due. */
 function check(){
@@ -865,10 +980,11 @@ function check(){
  w=weather();
  if(config.weather&&now-lastWeatherTry>Math.max(weatherWait,300000)&&(!w||weatherError||now-w.at>1800000||!lastWeatherTry))loadWeather();
  if(config.prayer&&now-lastPrayerTry>900000)loadPrayer();
+ if(config.santander&&now-lastSantanderTry>300000)loadSantander();
 }
-document.addEventListener('visibilitychange',function(){if(document.hidden)return;keepAwake();lastMinute='';render();check();if(!draft)loadTransport();},false);
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;keepAwake();lastMinute='';render();check();if(!draft){loadTransport();if(config.santander&&Date.now()-lastSantanderTry>300000)loadSantander();}},false);
 window.addEventListener('resize',layout,false);
-window.addEventListener('online',function(){lastPrayerTry=0;lastWeatherTry=0;weatherWait=0;check();},false);
+window.addEventListener('online',function(){lastPrayerTry=0;lastWeatherTry=0;lastSantanderTry=0;weatherWait=0;check();},false);
 if(saved)closeSetup();else{layout();showSetup();}
 setInterval(render,1000);setInterval(check,60000);setInterval(showArrivals,15000);
 setInterval(function(){if(!document.hidden&&!draft)loadTransport();},60000);
